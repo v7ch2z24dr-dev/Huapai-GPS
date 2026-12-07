@@ -279,7 +279,7 @@
       background-color: #A1A1A6;
     }
 
-    /* Vertically Centered Distances + Optional Driver Action */
+    /* Vertically Centered Distances */
     .distances-wrapper {
       flex: 1;
       display: flex;
@@ -287,7 +287,6 @@
       justify-content: center;
       padding: 6px 0;
       min-height: 0;
-      gap: 10px;
     }
 
     .distances-container {
@@ -960,7 +959,9 @@
           </div>
         </div>
       </div>
+    </main>
 
+    <div class="bottom-dock">
       <!-- Driver Distance Record Bar (holes 1, 2, 4, 5, 6, 8, 14, 15, 17, 18) -->
       <div class="driver-bar" id="driverBar">
         <div class="driver-best-info">
@@ -972,9 +973,7 @@
           <button class="driver-board-btn" id="openBoardBtn" onclick="openDriveBoard()">Top 10</button>
         </div>
       </div>
-    </main>
 
-    <div class="bottom-dock">
       <section class="hole-selector-card">
         <div class="hole-header">
           <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
