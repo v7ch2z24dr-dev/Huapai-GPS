@@ -277,14 +277,15 @@
       background-color: #A1A1A6;
     }
 
-    /* Vertically Centered Distances */
+    /* Vertically Centered Distances + Optional Driver Action */
     .distances-wrapper {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 8px 0;
+      padding: 6px 0;
       min-height: 0;
+      gap: 10px;
     }
 
     .distances-container {
@@ -297,7 +298,7 @@
     .dist-card {
       background: var(--card);
       border-radius: var(--radius-lg);
-      padding: 16px 24px;
+      padding: 15px 24px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       display: flex;
@@ -309,7 +310,7 @@
     .dist-card.middle {
       background: linear-gradient(145deg, #FFFFFF 0%, #F4F9F6 100%);
       border: 1px solid rgba(46, 125, 91, 0.18);
-      padding: 20px 24px;
+      padding: 18px 24px;
     }
 
     .dist-card.bump {
@@ -341,7 +342,7 @@
     }
 
     .dist-value {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -349,7 +350,7 @@
     }
 
     .dist-card.middle .dist-value {
-      font-size: 54px;
+      font-size: 52px;
       color: var(--text-primary);
     }
 
@@ -357,6 +358,95 @@
       font-size: 15px;
       font-weight: 500;
       color: var(--text-secondary);
+    }
+
+    /* Driver Record Strip */
+    .driver-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid rgba(36, 59, 83, 0.12);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .driver-bar.visible {
+      display: flex;
+    }
+
+    .driver-best-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .driver-best-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy-subtle);
+      opacity: 0.75;
+    }
+
+    .driver-best-val {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .driver-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .driver-log-btn {
+      background: var(--navy-subtle);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.34s var(--spring-pop), opacity 0.2s ease;
+    }
+
+    .driver-log-btn:active,
+    .driver-log-btn.is-popping {
+      transform: scale(1.09);
+    }
+
+    .driver-log-btn.saved {
+      background: var(--accent);
+    }
+
+    .driver-board-btn {
+      background: var(--twilight-soft);
+      color: var(--navy-subtle);
+      border: 1px solid rgba(36, 59, 83, 0.14);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.34s var(--spring-pop);
+    }
+
+    .driver-board-btn:active,
+    .driver-board-btn.is-popping {
+      transform: scale(1.09);
     }
 
     /* Bottom Dock */
@@ -535,7 +625,7 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
     }
 
-    /* Backdrop Dim & Floating Setup Window */
+    /* Backdrop Dim & Floating Windows */
     .setup-backdrop {
       display: none;
       position: fixed;
@@ -551,7 +641,7 @@
       opacity: 1;
     }
 
-    .calibration-panel {
+    .floating-window {
       display: none;
       position: fixed;
       left: 50%;
@@ -564,7 +654,7 @@
       padding: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
-      max-height: 54dvh;
+      max-height: 58dvh;
       overflow-y: auto;
       touch-action: pan-y;
       z-index: 50;
@@ -572,7 +662,7 @@
       transition: transform 0.28s var(--spring-pop), opacity 0.2s var(--ease-out);
     }
 
-    .calibration-panel.open {
+    .floating-window.open {
       display: block;
       transform: translateX(-50%) translateY(0);
       opacity: 1;
@@ -723,10 +813,89 @@
       color: var(--text-primary);
       resize: none;
     }
+
+    /* Driver Top 10 Table */
+    .drive-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .drive-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drive-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drive-table th:nth-child(2),
+    .drive-table td:nth-child(2) {
+      text-align: right;
+    }
+
+    .drive-table th:nth-child(3),
+    .drive-table td:nth-child(3) {
+      text-align: right;
+    }
+
+    .drive-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      color: var(--text-primary);
+    }
+
+    .drive-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .drive-rank {
+      font-weight: 700;
+      color: var(--navy-subtle);
+      width: 34px;
+    }
+
+    .drive-dist {
+      font-weight: 700;
+    }
+
+    .drive-date {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .drive-empty {
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .clear-drives-btn {
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="setup-backdrop" id="setupBackdrop" onclick="closeSetupDrawer()"></div>
+  <div class="setup-backdrop" id="setupBackdrop" onclick="closeFloatingWindows()"></div>
 
   <div class="app-shell">
     <header>
@@ -789,6 +958,18 @@
           </div>
         </div>
       </div>
+
+      <!-- Driver Distance Record Bar (holes 1, 2, 4, 5, 6, 8, 14, 15, 17, 18) -->
+      <div class="driver-bar" id="driverBar">
+        <div class="driver-best-info">
+          <span class="driver-best-label">Hole <span id="driverHoleLabel">1</span> Best Drive</span>
+          <span class="driver-best-val" id="driverBestVal">--</span>
+        </div>
+        <div class="driver-actions">
+          <button class="driver-log-btn" id="logDriveBtn" onclick="logDriverDistance()">Log Drive</button>
+          <button class="driver-board-btn" id="openBoardBtn" onclick="openDriveBoard()">Top 10</button>
+        </div>
+      </div>
     </main>
 
     <div class="bottom-dock">
@@ -815,8 +996,20 @@
     </div>
   </div>
 
+  <!-- Floating Driver Top 10 Window -->
+  <section class="floating-window" id="driveBoardPanel">
+    <div class="drive-header-row">
+      <div>
+        <div class="cal-title">Hole <span id="boardHoleNum">1</span> Top 10 Drives</div>
+        <div class="cal-desc" style="margin-bottom:0;">Measured from set tee to current GPS position</div>
+      </div>
+      <button class="clear-drives-btn" onclick="clearHoleDrives()">Clear Hole</button>
+    </div>
+    <div id="driveBoardBody"></div>
+  </section>
+
   <!-- Floating Setup Window just above bottom buttons -->
-  <section class="calibration-panel" id="calPanel">
+  <section class="floating-window" id="calPanel">
     <div class="drawer-tabs">
       <button class="tab-btn active" id="tabLineup" onclick="switchDrawerTab('lineup')">Round Holes</button>
       <button class="tab-btn" id="tabPins" onclick="switchDrawerTab('pins')">Pin & Fairway</button>
@@ -891,7 +1084,8 @@
       "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885, alt: null }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
     };
 
-    const MAX_COURSE_DISTANCE_METRES = 3000; // 3km geofence threshold
+    const DRIVER_HOLES = new Set(["1", "2", "4", "5", "6", "8", "14", "15", "17", "18"]);
+    const MAX_COURSE_DISTANCE_METRES = 3000;
 
     const twilightLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "18"];
     const defaultActiveLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
@@ -901,6 +1095,9 @@
 
     let customLineup = JSON.parse(localStorage.getItem('huapai_active_lineup')) || [...defaultActiveLineup];
     if (!customLineup.length) customLineup = [...defaultActiveLineup];
+
+    // Stored in metres per holeId: { "1": [ { metres: 245, date: "7 Dec 2026", ts: 1733530000000 } ] }
+    let driveRecords = JSON.parse(localStorage.getItem('huapai_drive_records')) || {};
 
     let isTwilightMode = false;
     let activeLineup = [...customLineup];
@@ -938,25 +1135,156 @@
     const subMid = document.getElementById('subMid');
     const subFront = document.getElementById('subFront');
     const distCards = document.querySelectorAll('.dist-card');
+    const driverBar = document.getElementById('driverBar');
+    const driverHoleLabel = document.getElementById('driverHoleLabel');
+    const driverBestVal = document.getElementById('driverBestVal');
+    const logDriveBtn = document.getElementById('logDriveBtn');
     const calPanel = document.getElementById('calPanel');
+    const driveBoardPanel = document.getElementById('driveBoardPanel');
     const setupBackdrop = document.getElementById('setupBackdrop');
 
     document.addEventListener('touchmove', (e) => {
-      if (!e.target.closest('.hole-strip') && !e.target.closest('.calibration-panel.open')) {
+      if (!e.target.closest('.hole-strip') && !e.target.closest('.floating-window.open')) {
         e.preventDefault();
       }
     }, { passive: false });
 
+    function closeFloatingWindows() {
+      calPanel.classList.remove('open');
+      driveBoardPanel.classList.remove('open');
+      setupBackdrop.classList.remove('open');
+    }
+
     function openSetupDrawer() {
+      driveBoardPanel.classList.remove('open');
       calPanel.classList.add('open');
       setupBackdrop.classList.add('open');
       renderManageGrid();
       document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
     }
 
-    function closeSetupDrawer() {
+    function openDriveBoard() {
+      triggerPop(document.getElementById('openBoardBtn'));
       calPanel.classList.remove('open');
-      setupBackdrop.classList.remove('open');
+      renderDriveBoard(currentHoleId);
+      driveBoardPanel.classList.add('open');
+      setupBackdrop.classList.add('open');
+    }
+
+    function formatDistanceVal(metresVal) {
+      const unitStr = useYards ? 'yd' : 'm';
+      const val = useYards ? Math.round(metresVal * 1.09361) : Math.round(metresVal);
+      return `${val}${unitStr}`;
+    }
+
+    function formatShortDate(d = new Date()) {
+      return d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function saveDriveRecords() {
+      localStorage.setItem('huapai_drive_records', JSON.stringify(driveRecords));
+    }
+
+    function getHoleTopDrives(holeId) {
+      const list = Array.isArray(driveRecords[holeId]) ? driveRecords[holeId] : [];
+      return [...list].sort((a, b) => b.metres - a.metres).slice(0, 10);
+    }
+
+    function logDriverDistance() {
+      triggerPop(logDriveBtn);
+      if (!DRIVER_HOLES.has(currentHoleId)) return;
+
+      if (!gpsEnabled || !userPos) {
+        alert('Turn GPS on and wait for a position lock to measure your drive from the tee.');
+        return;
+      }
+
+      const holeObj = holeLibrary[currentHoleId];
+      if (!holeObj || !holeObj.tee) return;
+
+      const metres = Math.round(haversineMetres(holeObj.tee, userPos));
+      if (metres <= 0) return;
+
+      if (!Array.isArray(driveRecords[currentHoleId])) {
+        driveRecords[currentHoleId] = [];
+      }
+
+      driveRecords[currentHoleId].push({
+        metres,
+        date: formatShortDate(new Date()),
+        ts: Date.now()
+      });
+
+      // Keep top 10 longest drives on device storage
+      driveRecords[currentHoleId] = getHoleTopDrives(currentHoleId);
+      saveDriveRecords();
+
+      logDriveBtn.textContent = `Saved ${formatDistanceVal(metres)}`;
+      logDriveBtn.classList.add('saved');
+      setTimeout(() => {
+        logDriveBtn.textContent = 'Log Drive';
+        logDriveBtn.classList.remove('saved');
+      }, 1300);
+
+      updateDriverBar(holeObj);
+      if (driveBoardPanel.classList.contains('open')) {
+        renderDriveBoard(currentHoleId);
+      }
+    }
+
+    function clearHoleDrives() {
+      if (!driveRecords[currentHoleId] || !driveRecords[currentHoleId].length) return;
+      delete driveRecords[currentHoleId];
+      saveDriveRecords();
+      updateDriverBar(holeLibrary[currentHoleId]);
+      renderDriveBoard(currentHoleId);
+    }
+
+    function renderDriveBoard(holeId) {
+      document.getElementById('boardHoleNum').textContent = holeId;
+      const topDrives = getHoleTopDrives(holeId);
+      const bodyEl = document.getElementById('driveBoardBody');
+
+      if (!topDrives.length) {
+        bodyEl.innerHTML = `<div class="drive-empty">No drives logged on Hole ${holeId} yet.<br>Tap <b>Log Drive</b> out on the hole to save your top 10.</div>`;
+        return;
+      }
+
+      const rowsHtml = topDrives.map((item, idx) => `
+        <tr>
+          <td class="drive-rank">#${idx + 1}</td>
+          <td class="drive-dist">${formatDistanceVal(item.metres)}</td>
+          <td class="drive-date">${item.date}</td>
+        </tr>
+      `).join('');
+
+      bodyEl.innerHTML = `
+        <table class="drive-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Distance</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function updateDriverBar(holeObj) {
+      const isDriverHole = DRIVER_HOLES.has(holeObj.id);
+      driverBar.classList.toggle('visible', isDriverHole);
+      if (!isDriverHole) return;
+
+      driverHoleLabel.textContent = holeObj.id;
+      const topDrives = getHoleTopDrives(holeObj.id);
+      if (topDrives.length > 0) {
+        const best = topDrives[0];
+        driverBestVal.textContent = `${formatDistanceVal(best.metres)} · ${best.date}`;
+      } else {
+        driverBestVal.textContent = 'No record yet';
+      }
     }
 
     function isWednesdayAfter3PM() {
@@ -1341,7 +1669,6 @@
         distMid.textContent = Math.round(haversineMetres(userPos, holeObj.mid) * factor);
         distFront.textContent = Math.round(haversineMetres(userPos, holeObj.front) * factor);
       } else if (!gpsEnabled && holeObj.tee) {
-        // When GPS is disabled, show distances from the tee to front, middle, and back
         subBack.textContent = 'From tee · Back edge';
         subMid.textContent = 'From tee · Center';
         subFront.textContent = 'From tee · Front edge';
@@ -1360,6 +1687,11 @@
       const windOrigin = gpsEnabled ? userPos : holeObj.tee;
       updateElevationBubble(holeObj);
       updateWindClubPill(holeObj, windOrigin);
+      updateDriverBar(holeObj);
+
+      if (driveBoardPanel.classList.contains('open')) {
+        renderDriveBoard(holeObj.id);
+      }
     }
 
     function pointToSegmentMetres(p, a, b) {
@@ -1596,7 +1928,7 @@
     document.getElementById('calToggleBtn').onclick = (e) => {
       triggerPop(e.currentTarget);
       if (calPanel.classList.contains('open')) {
-        closeSetupDrawer();
+        closeFloatingWindows();
       } else {
         openSetupDrawer();
       }
