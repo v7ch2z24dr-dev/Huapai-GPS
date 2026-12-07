@@ -560,7 +560,8 @@
     .manage-chip,
     .tab-btn,
     .refresh-app-btn,
-    .clear-drives-btn {
+    .clear-drives-btn,
+    .copy-json-btn {
       position: relative;
       transform-origin: center center;
       transition:
@@ -821,10 +822,45 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
+    .cal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .cal-title {
       font-size: 13.5px;
       font-weight: 700;
       margin-bottom: 4px;
+    }
+
+    .cal-header-row .cal-title {
+      margin-bottom: 0;
+    }
+
+    .copy-json-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--navy-pill-border);
+      background: var(--twilight-soft);
+      color: var(--navy-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-json-btn:active,
+    .copy-json-btn.is-popping {
+      transform: scale(1.1);
+    }
+
+    .copy-json-btn.copied {
+      background: var(--accent-soft);
+      border-color: rgba(66, 168, 124, 0.32);
+      color: var(--accent);
     }
 
     .cal-desc {
@@ -1157,7 +1193,10 @@
       </div>
 
       <div id="viewPins" class="setup-tab-pane" style="display:none;">
-        <div class="cal-title">Pin &amp; Fairway Calibration (Hole <span id="calHoleNum">1</span>)</div>
+        <div class="cal-header-row">
+          <div class="cal-title">Pin &amp; Fairway Calibration (Hole <span id="calHoleNum">1</span>)</div>
+          <button class="copy-json-btn" id="copyJsonBtn" onclick="copyCalibrationJSON()">Copy JSON</button>
+        </div>
         <div class="cal-desc">
           Capture GPS coordinates on the course for the active hole.
         </div>
@@ -1261,6 +1300,8 @@
     const driverBestVal = document.getElementById('driverBestVal');
     const logDriveBtn = document.getElementById('logDriveBtn');
     const refreshAppBtn = document.getElementById('refreshAppBtn');
+    const copyJsonBtn = document.getElementById('copyJsonBtn');
+    const exportBox = document.getElementById('exportBox');
     const calPanel = document.getElementById('calPanel');
     const driveBoardPanel = document.getElementById('driveBoardPanel');
     const setupBackdrop = document.getElementById('setupBackdrop');
@@ -1294,6 +1335,41 @@
       void el.offsetWidth;
       el.classList.add(className);
       setTimeout(() => el.classList.remove(className), duration);
+    }
+
+    async function copyCalibrationJSON() {
+      triggerPop(copyJsonBtn);
+      const text = exportBox.value || JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+      exportBox.value = text;
+
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (_) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        exportBox.removeAttribute('readonly');
+        exportBox.select();
+        exportBox.setSelectionRange(0, text.length);
+        try {
+          copied = document.execCommand('copy');
+        } catch (_) {
+          copied = false;
+        }
+        exportBox.setAttribute('readonly', '');
+      }
+
+      copyJsonBtn.textContent = copied ? 'Copied!' : 'Select All';
+      copyJsonBtn.classList.toggle('copied', copied);
+      setTimeout(() => {
+        copyJsonBtn.textContent = 'Copy JSON';
+        copyJsonBtn.classList.remove('copied');
+      }, 1400);
     }
 
     function animatePopupHeight(panelEl, mutateFn) {
@@ -1380,7 +1456,7 @@
       driveBoardPanel.classList.remove('open');
       driveBoardPanel.style.height = '';
       renderManageGrid();
-      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+      exportBox.value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       calPanel.style.height = 'auto';
       calPanel.classList.add('open');
       setupBackdrop.classList.add('open');
@@ -2030,7 +2106,7 @@
       }
       holeLibrary[currentHoleId][pointType] = pointData;
       saveRoundState();
-      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+      exportBox.value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       updateUI();
     }
 
@@ -2047,7 +2123,7 @@
         lng: Number(userPos.lng.toFixed(6))
       });
       saveRoundState();
-      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+      exportBox.value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       updateUI();
     }
 
