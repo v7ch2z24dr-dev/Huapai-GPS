@@ -74,6 +74,8 @@
       gap: 8px;
       padding: 4px 4px 8px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 30;
     }
 
     .header-left {
@@ -212,6 +214,8 @@
     }
 
     .gps-pill {
+      position: relative;
+      overflow: hidden;
       justify-self: end;
       margin-top: 4px;
       display: inline-flex;
@@ -226,6 +230,31 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       border: 1px solid var(--border);
       white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.32s var(--spring-pop), opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .gps-pill:active,
+    .gps-pill.is-popping {
+      transform: scale(1.09);
+    }
+
+    .gps-pill.disabled {
+      opacity: 0.72;
+      background: #ECECEF;
+      color: var(--text-secondary);
+    }
+
+    .gps-pill.disabled::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 125%;
+      height: 1.5px;
+      background: rgba(29, 29, 31, 0.58);
+      transform: translate(-50%, -50%) rotate(-18deg);
+      pointer-events: none;
     }
 
     .gps-dot {
@@ -242,6 +271,10 @@
 
     .gps-dot.error {
       background-color: #FF3B30;
+    }
+
+    .gps-pill.disabled .gps-dot {
+      background-color: #A1A1A6;
     }
 
     /* Vertically Centered Distances */
@@ -332,6 +365,8 @@
       flex-direction: column;
       gap: 10px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 30;
     }
 
     .hole-selector-card {
@@ -422,7 +457,7 @@
       vertical-align: middle;
     }
 
-    /* Doubled Hole Selection Buttons (72x72px) */
+    /* Doubled Hole Selection Buttons (72x72px, no shadow, Huapai Golf navy colour) */
     .hole-strip {
       display: flex;
       gap: 10px;
@@ -441,32 +476,34 @@
       flex: 0 0 72px;
       height: 72px;
       border-radius: 20px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(36, 59, 83, 0.16);
       background: var(--bg);
-      color: var(--text-secondary);
+      color: var(--navy-subtle);
       font-size: 21px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
+      box-shadow: none;
     }
 
     .hole-pill:active,
     .hole-pill.is-popping {
       transform: scale(1.12);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      box-shadow: none;
     }
 
     .hole-pill.active {
-      background: var(--text-primary);
+      background: var(--navy-subtle);
       color: #FFFFFF;
-      border-color: var(--text-primary);
+      border-color: var(--navy-subtle);
       transform: scale(1.04);
-      box-shadow: 0 6px 16px rgba(29, 29, 31, 0.18);
+      box-shadow: none;
     }
 
     .hole-pill.active:active,
     .hole-pill.active.is-popping {
       transform: scale(1.14);
+      box-shadow: none;
     }
 
     /* Footer Controls */
@@ -498,21 +535,47 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
     }
 
-    /* Drawer & Tabs */
+    /* Backdrop Dim & Floating Setup Window */
+    .setup-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.22s var(--ease-out);
+    }
+
+    .setup-backdrop.open {
+      display: block;
+      opacity: 1;
+    }
+
     .calibration-panel {
       display: none;
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 20px) + 56px);
+      transform: translateX(-50%) translateY(10px);
+      width: calc(100% - 40px);
+      max-width: 440px;
       background: var(--card);
-      border-radius: var(--radius-md);
-      padding: 14px;
+      border-radius: var(--radius-lg);
+      padding: 16px;
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      max-height: 44dvh;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+      max-height: 54dvh;
       overflow-y: auto;
       touch-action: pan-y;
+      z-index: 50;
+      opacity: 0;
+      transition: transform 0.28s var(--spring-pop), opacity 0.2s var(--ease-out);
     }
 
     .calibration-panel.open {
       display: block;
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
     }
 
     .drawer-tabs {
@@ -663,6 +726,8 @@
   </style>
 </head>
 <body>
+  <div class="setup-backdrop" id="setupBackdrop" onclick="closeSetupDrawer()"></div>
+
   <div class="app-shell">
     <header>
       <div class="header-left">
@@ -683,10 +748,10 @@
         </div>
       </div>
 
-      <div class="gps-pill">
+      <button class="gps-pill" id="gpsToggleBtn" title="Tap to disable/enable GPS">
         <span class="gps-dot" id="gpsDot"></span>
         <span id="gpsStatus">Locating...</span>
-      </div>
+      </button>
     </header>
 
     <main class="distances-wrapper">
@@ -727,54 +792,6 @@
     </main>
 
     <div class="bottom-dock">
-      <section class="calibration-panel" id="calPanel">
-        <div class="drawer-tabs">
-          <button class="tab-btn active" id="tabLineup" onclick="switchDrawerTab('lineup')">Round Holes</button>
-          <button class="tab-btn" id="tabPins" onclick="switchDrawerTab('pins')">Pin & Fairway</button>
-        </div>
-
-        <div id="viewLineup">
-          <div class="cal-title">Active Round Holes</div>
-          <div class="cal-desc">
-            Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
-          </div>
-
-          <div class="swap-row">
-            <span>Swap out:</span>
-            <div class="swap-controls">
-              <select class="swap-select" id="swapOutSelect"></select>
-              <span>→</span>
-              <select class="swap-select" id="swapInSelect">
-                <option value="4A">4A</option>
-              </select>
-              <button class="small-action-btn" onclick="applyHoleSwap()">Swap</button>
-            </div>
-          </div>
-
-          <div class="manage-grid" id="manageHoleGrid"></div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; color:var(--text-secondary);" id="lineupSummary"></span>
-            <button class="cal-btn" style="padding:6px 10px;" onclick="resetStandardLineup()">Reset 1–18</button>
-          </div>
-        </div>
-
-        <div id="viewPins" style="display:none;">
-          <div class="cal-title">Fairway & Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
-          <div class="cal-desc">
-            Select a hole below, then tap to capture GPS coordinates on the course.
-          </div>
-          <div class="cal-grid">
-            <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
-            <button class="cal-btn" onclick="captureFairwayPoint()">+ Fairway</button>
-            <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
-            <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
-            <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
-          </div>
-          <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
-        </div>
-      </section>
-
       <section class="hole-selector-card">
         <div class="hole-header">
           <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
@@ -797,6 +814,55 @@
       </footer>
     </div>
   </div>
+
+  <!-- Floating Setup Window just above bottom buttons -->
+  <section class="calibration-panel" id="calPanel">
+    <div class="drawer-tabs">
+      <button class="tab-btn active" id="tabLineup" onclick="switchDrawerTab('lineup')">Round Holes</button>
+      <button class="tab-btn" id="tabPins" onclick="switchDrawerTab('pins')">Pin & Fairway</button>
+    </div>
+
+    <div id="viewLineup">
+      <div class="cal-title">Active Round Holes</div>
+      <div class="cal-desc">
+        Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
+      </div>
+
+      <div class="swap-row">
+        <span>Swap out:</span>
+        <div class="swap-controls">
+          <select class="swap-select" id="swapOutSelect"></select>
+          <span>→</span>
+          <select class="swap-select" id="swapInSelect">
+            <option value="4A">4A</option>
+          </select>
+          <button class="small-action-btn" onclick="applyHoleSwap()">Swap</button>
+        </div>
+      </div>
+
+      <div class="manage-grid" id="manageHoleGrid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:var(--text-secondary);" id="lineupSummary"></span>
+        <button class="cal-btn" style="padding:6px 10px;" onclick="resetStandardLineup()">Reset 1–18</button>
+      </div>
+    </div>
+
+    <div id="viewPins" style="display:none;">
+      <div class="cal-title">Fairway & Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
+      <div class="cal-desc">
+        Select a hole below, then tap to capture GPS coordinates on the course.
+      </div>
+      <div class="cal-grid">
+        <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
+        <button class="cal-btn" onclick="captureFairwayPoint()">+ Fairway</button>
+        <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
+        <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
+        <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
+      </div>
+      <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
+    </div>
+  </section>
 
   <script>
     /**
@@ -841,8 +907,9 @@
     let hasInitialLock = false;
     let useYards = false;
     let userPos = null;
+    let gpsEnabled = true;
+    let watchId = null;
 
-    // Wind state (from Open-Meteo: speed in km/h, direction in degrees FROM)
     let windData = null;
     let lastWindFetchAt = 0;
     let lastWindFetchPos = null;
@@ -855,6 +922,7 @@
     const holeNumberTitle = document.getElementById('holeNumberTitle');
     const holeMetaDisplay = document.getElementById('holeMetaDisplay');
     const autoBadge = document.getElementById('autoBadge');
+    const gpsToggleBtn = document.getElementById('gpsToggleBtn');
     const gpsDot = document.getElementById('gpsDot');
     const gpsStatus = document.getElementById('gpsStatus');
     const elevBubble = document.getElementById('elevBubble');
@@ -866,12 +934,25 @@
     const distFront = document.getElementById('distFront');
     const distCards = document.querySelectorAll('.dist-card');
     const calPanel = document.getElementById('calPanel');
+    const setupBackdrop = document.getElementById('setupBackdrop');
 
     document.addEventListener('touchmove', (e) => {
       if (!e.target.closest('.hole-strip') && !e.target.closest('.calibration-panel.open')) {
         e.preventDefault();
       }
     }, { passive: false });
+
+    function openSetupDrawer() {
+      calPanel.classList.add('open');
+      setupBackdrop.classList.add('open');
+      renderManageGrid();
+      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+    }
+
+    function closeSetupDrawer() {
+      calPanel.classList.remove('open');
+      setupBackdrop.classList.remove('open');
+    }
 
     function isWednesdayAfter3PM() {
       const now = new Date();
@@ -1087,7 +1168,6 @@
       return R * c;
     }
 
-    // Initial bearing in degrees (0-360 clockwise from True North) from pos1 to pos2
     function bearingDegrees(pos1, pos2) {
       const toRad = deg => deg * Math.PI / 180;
       const toDeg = rad => rad * 180 / Math.PI;
@@ -1104,7 +1184,6 @@
       return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
     }
 
-    // Fetch current wind from Open-Meteo (free, no key needed)
     async function maybeFetchWind(pos) {
       if (!pos) return;
       const now = Date.now();
@@ -1132,20 +1211,18 @@
       }
     }
 
-    // Rough suggestion only (-3 to +3 clubs) based on headwind/tailwind component toward green centre
     function computeClubSuggestion(pos, midTarget, wind) {
       if (!pos || !midTarget || !wind) {
         return { label: '--', cls: '' };
       }
       const shotBearing = bearingDegrees(pos, midTarget);
-      // Meteorological wind_direction_10m is direction wind blows FROM; add 180 for direction wind blows TO
       const windBlowTo = (wind.fromDeg + 180) % 360;
       const diffRad = (windBlowTo - shotBearing) * Math.PI / 180;
-      // Positive = headwind (into), Negative = tailwind (helping)
-      const headwindKmh = wind.speedKmh * Math.cos(diffRad);
 
-      // Roughly ~1 club per ~10 km/h head/tail component (cautious guide for variable course wind)
-      const rawClubs = Math.round(headwindKmh / 10);
+      const signedWindKmh = wind.speedKmh * Math.cos(diffRad);
+      const adjustedWindKmh = signedWindKmh < 0 ? signedWindKmh * 0.65 : signedWindKmh;
+
+      const rawClubs = Math.round(adjustedWindKmh / 10);
       const clubs = Math.max(-3, Math.min(3, rawClubs));
 
       if (clubs > 0) {
@@ -1177,7 +1254,7 @@
     function updateElevationBubble(holeObj) {
       elevBubble.classList.remove('up', 'down');
       const midAlt = holeObj.mid && typeof holeObj.mid.alt === 'number' ? holeObj.mid.alt : null;
-      const userAlt = userPos && typeof userPos.alt === 'number' ? userPos.alt : null;
+      const userAlt = gpsEnabled && userPos && typeof userPos.alt === 'number' ? userPos.alt : null;
 
       if (midAlt === null || userAlt === null) {
         elevValue.textContent = '--';
@@ -1223,11 +1300,15 @@
       document.getElementById('unitFront').textContent = unitStr;
       document.getElementById('unitToggleBtn').textContent = useYards ? 'Yards' : 'Metres';
 
-      if (userPos) {
+      if (gpsEnabled && userPos) {
         const factor = useYards ? 1.09361 : 1;
         distBack.textContent = Math.round(haversineMetres(userPos, holeObj.back) * factor);
         distMid.textContent = Math.round(haversineMetres(userPos, holeObj.mid) * factor);
         distFront.textContent = Math.round(haversineMetres(userPos, holeObj.front) * factor);
+      } else {
+        distBack.textContent = '--';
+        distMid.textContent = '--';
+        distFront.textContent = '--';
       }
 
       updateElevationBubble(holeObj);
@@ -1309,9 +1390,21 @@
       return currentHoleId;
     }
 
+    function stopGPS() {
+      if (watchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+    }
+
     function startGPS() {
-      // Seed a default Huapai wind check so it's ready right away even before GPS lock
-      maybeFetchWind({ lat: -36.7743, lng: 174.5882 });
+      stopGPS();
+      gpsEnabled = true;
+      gpsToggleBtn.classList.remove('disabled');
+      gpsDot.className = 'gps-dot';
+      gpsStatus.textContent = 'Locating...';
+
+      maybeFetchWind(userPos || { lat: -36.7743, lng: 174.5882 });
 
       if (!('geolocation' in navigator)) {
         gpsDot.className = 'gps-dot error';
@@ -1319,8 +1412,9 @@
         return;
       }
 
-      navigator.geolocation.watchPosition(
+      watchId = navigator.geolocation.watchPosition(
         (position) => {
+          if (!gpsEnabled) return;
           userPos = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
@@ -1342,6 +1436,7 @@
           updateUI();
         },
         (err) => {
+          if (!gpsEnabled) return;
           gpsDot.className = 'gps-dot error';
           gpsStatus.textContent = 'GPS Blocked';
           console.warn(err);
@@ -1354,9 +1449,25 @@
       );
     }
 
+    function toggleGPS() {
+      triggerPop(gpsToggleBtn);
+      if (gpsEnabled) {
+        gpsEnabled = false;
+        stopGPS();
+        gpsToggleBtn.classList.add('disabled');
+        gpsStatus.textContent = 'GPS Off';
+        updateUI();
+      } else {
+        startGPS();
+        updateUI();
+      }
+    }
+
+    gpsToggleBtn.onclick = toggleGPS;
+
     function capturePoint(pointType) {
-      if (!userPos) {
-        alert('Waiting for GPS lock first...');
+      if (!gpsEnabled || !userPos) {
+        alert('Enable GPS and wait for lock first...');
         return;
       }
       const pointData = {
@@ -1373,8 +1484,8 @@
     }
 
     function captureFairwayPoint() {
-      if (!userPos) {
-        alert('Waiting for GPS lock first...');
+      if (!gpsEnabled || !userPos) {
+        alert('Enable GPS and wait for lock first...');
         return;
       }
       if (!Array.isArray(holeLibrary[currentHoleId].fairway)) {
@@ -1409,6 +1520,7 @@
 
     document.getElementById('reAutoBtn').onclick = (e) => {
       triggerPop(e.currentTarget);
+      if (!gpsEnabled) startGPS();
       isAutoHole = true;
       if (userPos) currentHoleId = detectFairwayHole(userPos, true);
       updateUI();
@@ -1424,10 +1536,10 @@
 
     document.getElementById('calToggleBtn').onclick = (e) => {
       triggerPop(e.currentTarget);
-      calPanel.classList.toggle('open');
       if (calPanel.classList.contains('open')) {
-        renderManageGrid();
-        document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+        closeSetupDrawer();
+      } else {
+        openSetupDrawer();
       }
     };
 
