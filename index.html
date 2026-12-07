@@ -15,11 +15,13 @@
     :root {
       --bg: #F5F5F7;
       --card: #FFFFFF;
-      --card-translucent: rgba(255, 255, 255, 0.68);
-      --pill-translucent: rgba(245, 245, 247, 0.72);
+      --card-translucent: rgba(255, 255, 255, 0.72);
+      --pill-translucent: rgba(245, 245, 247, 0.78);
       --text-primary: #1D1D1F;
       --text-secondary: #86868B;
       --navy-subtle: #243B53;
+      --navy-pill-bg: rgba(36, 59, 83, 0.08);
+      --navy-pill-border: rgba(36, 59, 83, 0.2);
       --accent: #2E7D5B;
       --accent-soft: #E8F3EE;
       --warn-soft: #FFF4E5;
@@ -49,11 +51,13 @@
       :root {
         --bg: #0E1013;
         --card: #1A1D23;
-        --card-translucent: rgba(26, 29, 35, 0.62);
-        --pill-translucent: rgba(36, 40, 48, 0.68);
+        --card-translucent: rgba(26, 29, 35, 0.68);
+        --pill-translucent: rgba(34, 42, 54, 0.74);
         --text-primary: #F2F3F5;
         --text-secondary: #969BA5;
         --navy-subtle: #5B82AA;
+        --navy-pill-bg: rgba(91, 130, 170, 0.14);
+        --navy-pill-border: rgba(91, 130, 170, 0.28);
         --accent: #42A87C;
         --accent-soft: rgba(66, 168, 124, 0.16);
         --warn-soft: rgba(255, 159, 10, 0.16);
@@ -142,7 +146,7 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--navy-subtle);
-      opacity: 0.78;
+      opacity: 0.82;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -154,7 +158,7 @@
       gap: 5px;
       background: var(--twilight-soft);
       color: var(--navy-subtle);
-      border: 1px solid rgba(91, 130, 170, 0.24);
+      border: 1px solid var(--navy-pill-border);
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 11px;
@@ -453,7 +457,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--navy-subtle);
-      opacity: 0.78;
+      opacity: 0.82;
     }
 
     .driver-best-val {
@@ -501,7 +505,7 @@
     .driver-board-btn {
       background: var(--twilight-soft);
       color: var(--navy-subtle);
-      border: 1px solid rgba(91, 130, 170, 0.18);
+      border: 1px solid var(--navy-pill-border);
       border-radius: 12px;
       padding: 8px 10px;
       font-size: 12px;
@@ -533,8 +537,8 @@
       border-radius: var(--radius-lg);
       padding: 13px 15px 15px;
       box-shadow: var(--shadow-soft);
-      border: 1px solid var(--border-soft);
-      opacity: 0.88;
+      border: 1px solid var(--navy-pill-border);
+      opacity: 0.9;
       transition: opacity 0.22s var(--ease-out);
     }
 
@@ -555,7 +559,6 @@
     .cal-btn,
     .manage-chip,
     .tab-btn,
-    .small-action-btn,
     .refresh-app-btn,
     .clear-drives-btn {
       position: relative;
@@ -574,16 +577,16 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1px solid var(--border-soft);
-      background: var(--pill-translucent);
-      color: var(--text-primary);
+      border: 1px solid var(--navy-pill-border);
+      background: var(--navy-pill-bg);
+      color: var(--navy-subtle);
       font-size: 20px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.86;
+      opacity: 0.88;
     }
 
     .hole-nav-btn:active,
@@ -602,6 +605,7 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
+      color: var(--navy-subtle);
       transition: transform 0.35s var(--spring-pop);
     }
 
@@ -614,7 +618,7 @@
       color: var(--text-secondary);
       margin-top: 2px;
       font-weight: 500;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .auto-badge {
@@ -629,7 +633,7 @@
       vertical-align: middle;
     }
 
-    /* Hole Selection Strip — Translucent backseat styling */
+    /* Hole Selection Strip — Navy accent + translucent backseat styling */
     .hole-strip {
       display: flex;
       gap: 9px;
@@ -648,15 +652,15 @@
       flex: 0 0 66px;
       height: 66px;
       border-radius: 19px;
-      border: 1px solid rgba(91, 130, 170, 0.18);
-      background: var(--pill-translucent);
+      border: 1px solid var(--navy-pill-border);
+      background: var(--navy-pill-bg);
       color: var(--navy-subtle);
       font-size: 20px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       box-shadow: none;
-      opacity: 0.76;
+      opacity: 0.8;
     }
 
     .hole-pill:active,
@@ -765,13 +769,6 @@
       opacity: 1;
     }
 
-    .floating-window.resizing {
-      transition:
-        transform 0.34s var(--spring-pop),
-        opacity 0.22s var(--ease-out),
-        height 0.42s var(--spring-pop);
-    }
-
     .setup-body-scroll {
       flex: 1;
       overflow-y: auto;
@@ -837,55 +834,11 @@
       margin-bottom: 10px;
     }
 
-    .swap-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg);
-      padding: 8px 10px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
-    }
-
-    .swap-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .swap-select {
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .small-action-btn {
-      padding: 6px 11px;
-      border-radius: 9px;
-      border: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .small-action-btn:active,
-    .small-action-btn.is-popping {
-      transform: scale(1.1);
-    }
-
     .manage-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
 
     .manage-chip {
@@ -929,7 +882,7 @@
     .refresh-app-btn {
       padding: 6px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(91, 130, 170, 0.24);
+      border: 1px solid var(--navy-pill-border);
       background: var(--twilight-soft);
       color: var(--navy-subtle);
       font-size: 11px;
@@ -1189,19 +1142,7 @@
       <div id="viewLineup" class="setup-tab-pane">
         <div class="cal-title">Active Round Holes</div>
         <div class="cal-desc">
-          Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
-        </div>
-
-        <div class="swap-row">
-          <span>Swap out:</span>
-          <div class="swap-controls">
-            <select class="swap-select" id="swapOutSelect"></select>
-            <span>→</span>
-            <select class="swap-select" id="swapInSelect">
-              <option value="4A">4A</option>
-            </select>
-            <button class="small-action-btn" id="swapApplyBtn" onclick="applyHoleSwap()">Swap</button>
-          </div>
+          Tap a hole to toggle In Play or Out of Play for your round.
         </div>
 
         <div class="manage-grid" id="manageHoleGrid"></div>
@@ -1216,7 +1157,7 @@
       </div>
 
       <div id="viewPins" class="setup-tab-pane" style="display:none;">
-        <div class="cal-title">Pin & Fairway Calibration (Hole <span id="calHoleNum">1</span>)</div>
+        <div class="cal-title">Pin &amp; Fairway Calibration (Hole <span id="calHoleNum">1</span>)</div>
         <div class="cal-desc">
           Capture GPS coordinates on the course for the active hole.
         </div>
@@ -1654,23 +1595,6 @@
         manageHoleGrid.appendChild(chip);
       });
 
-      const swapOutSelect = document.getElementById('swapOutSelect');
-      const prevSwapOut = swapOutSelect.value;
-      swapOutSelect.innerHTML = '';
-      activeLineup.forEach(id => {
-        if (id !== "4A") {
-          const opt = document.createElement('option');
-          opt.value = id;
-          opt.textContent = `Hole ${id}`;
-          swapOutSelect.appendChild(opt);
-        }
-      });
-      if (prevSwapOut && [...swapOutSelect.options].some(o => o.value === prevSwapOut)) {
-        swapOutSelect.value = prevSwapOut;
-      } else if ([...swapOutSelect.options].some(o => o.value === "8")) {
-        swapOutSelect.value = "8";
-      }
-
       const modeLabel = isTwilightMode ? ' (Twilight 9)' : '';
       document.getElementById('lineupSummary').textContent = `${activeLineup.length} holes in active round${modeLabel}`;
     }
@@ -1700,40 +1624,6 @@
       renderHolePills();
       renderManageGrid();
       updateUI();
-    }
-
-    function applyHoleSwap() {
-      triggerPop(document.getElementById('swapApplyBtn'));
-      if (isTwilightMode) {
-        isTwilightMode = false;
-        twilightSwitch.classList.remove('active');
-        customLineup = [...activeLineup];
-      }
-      const outId = document.getElementById('swapOutSelect').value;
-      const inId = document.getElementById('swapInSelect').value;
-      if (!outId || !inId || outId === inId) return;
-
-      const outIdx = customLineup.indexOf(outId);
-      if (outIdx === -1) return;
-
-      const existingInIdx = customLineup.indexOf(inId);
-      if (existingInIdx !== -1) {
-        customLineup.splice(existingInIdx, 1);
-      }
-
-      const finalIdx = customLineup.indexOf(outId);
-      customLineup.splice(finalIdx, 1, inId);
-
-      activeLineup = [...customLineup];
-      if (currentHoleId === outId) {
-        currentHoleId = inId;
-      }
-
-      saveRoundState();
-      renderHolePills();
-      renderManageGrid();
-      updateUI();
-      pulseHoleFeedback();
     }
 
     function resetStandardLineup() {
