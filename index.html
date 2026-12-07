@@ -891,6 +891,8 @@
       "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
     };
 
+    const MAX_COURSE_DISTANCE_METRES = 3000; // 3km geofence threshold
+
     const twilightLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "18"];
     const defaultActiveLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
 
@@ -1168,6 +1170,31 @@
       return R * c;
     }
 
+    // Returns shortest distance (in metres) from pos to any point on any hole in the course library
+    function minDistanceToAnyHoleMetres(pos) {
+      if (!pos) return Infinity;
+      let minDist = Infinity;
+
+      Object.values(holeLibrary).forEach(h => {
+        if (!h) return;
+        const points = [
+          h.tee,
+          h.front,
+          h.mid,
+          h.back,
+          ...(Array.isArray(h.fairway) ? h.fairway : [])
+        ];
+        points.forEach(pt => {
+          if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number') {
+            const d = haversineMetres(pos, pt);
+            if (d < minDist) minDist = d;
+          }
+        });
+      });
+
+      return minDist;
+    }
+
     function bearingDegrees(pos1, pos2) {
       const toRad = deg => deg * Math.PI / 180;
       const toDeg = rad => rad * 180 / Math.PI;
@@ -1397,6 +1424,14 @@
       }
     }
 
+    function disableGPSWithLabel(label = 'GPS Off') {
+      gpsEnabled = false;
+      stopGPS();
+      gpsToggleBtn.classList.add('disabled');
+      gpsStatus.textContent = label;
+      updateUI();
+    }
+
     function startGPS() {
       stopGPS();
       gpsEnabled = true;
@@ -1415,11 +1450,20 @@
       watchId = navigator.geolocation.watchPosition(
         (position) => {
           if (!gpsEnabled) return;
-          userPos = {
+          const candidatePos = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
             alt: typeof position.coords.altitude === 'number' ? position.coords.altitude : null
           };
+
+          // Auto-disable GPS if more than 3km away from every hole
+          if (minDistanceToAnyHoleMetres(candidatePos) > MAX_COURSE_DISTANCE_METRES) {
+            userPos = null;
+            disableGPSWithLabel('>3km Off');
+            return;
+          }
+
+          userPos = candidatePos;
           const acc = Math.round(position.coords.accuracy);
           gpsDot.className = 'gps-dot active';
           gpsStatus.textContent = `±${acc}m`;
@@ -1452,11 +1496,7 @@
     function toggleGPS() {
       triggerPop(gpsToggleBtn);
       if (gpsEnabled) {
-        gpsEnabled = false;
-        stopGPS();
-        gpsToggleBtn.classList.add('disabled');
-        gpsStatus.textContent = 'GPS Off';
-        updateUI();
+        disableGPSWithLabel('GPS Off');
       } else {
         startGPS();
         updateUI();
