@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Huapai GPS" />
+  <link rel="icon" type="image/png" href="GPS_Logo.png" />
+  <link rel="apple-touch-icon" href="GPS_Logo.png" />
   <title>Huapai Golf GPS</title>
   <style>
     :root {
@@ -1096,7 +1098,6 @@
     let customLineup = JSON.parse(localStorage.getItem('huapai_active_lineup')) || [...defaultActiveLineup];
     if (!customLineup.length) customLineup = [...defaultActiveLineup];
 
-    // Stored in metres per holeId: { "1": [ { metres: 245, date: "7 Dec 2026", ts: 1733530000000 } ] }
     let driveRecords = JSON.parse(localStorage.getItem('huapai_drive_records')) || {};
 
     let isTwilightMode = false;
@@ -1215,7 +1216,6 @@
         ts: Date.now()
       });
 
-      // Keep top 10 longest drives on device storage
       driveRecords[currentHoleId] = getHoleTopDrives(currentHoleId);
       saveDriveRecords();
 
@@ -1810,7 +1810,7 @@
 
           if (minDistanceToAnyHoleMetres(candidatePos) > MAX_COURSE_DISTANCE_METRES) {
             userPos = null;
-            disableGPSWithLabel('>3km Off');
+            disableGPSWithLabel('Not at Course');
             return;
           }
 
