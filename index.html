@@ -43,33 +43,74 @@
 
     /* Header */
     header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
+      gap: 8px;
       padding: 8px 4px;
       flex-shrink: 0;
     }
 
     .course-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .elev-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .elev-bubble .elev-sub {
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .elev-bubble.up {
+      background: #FFF6EB;
+      border-color: rgba(255, 149, 0, 0.22);
+      color: #B25000;
+    }
+
+    .elev-bubble.down {
+      background: var(--accent-soft);
+      border-color: rgba(46, 125, 91, 0.22);
+      color: var(--accent);
     }
 
     .gps-pill {
+      justify-self: end;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--card);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-secondary);
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       border: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     .gps-dot {
@@ -362,7 +403,11 @@
 <body>
 
   <header>
-    <div class="course-title">Huapai Golf Club</div>
+    <div class="course-title">Huapai Golf</div>
+    <div class="elev-bubble" id="elevBubble" title="Elevation to middle of green">
+      <span id="elevValue">--</span>
+      <span class="elev-sub">to mid</span>
+    </div>
     <div class="gps-pill">
       <span class="gps-dot" id="gpsDot"></span>
       <span id="gpsStatus">Locating...</span>
@@ -410,7 +455,7 @@
     <section class="calibration-panel" id="calPanel">
       <div class="cal-title">Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
       <div class="cal-desc">
-        Stand on the tee or green and tap below to save your current GPS to this hole in your phone's memory, then copy the JSON to update GitHub.
+        Stand on the tee or green and tap below to save your current GPS (and altitude for Mid) to this hole in your phone's memory.
       </div>
       <div class="cal-grid">
         <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
@@ -447,49 +492,47 @@
     /**
      * HUAPAI GOLF CLUB - COURSE DATA
      * Official Par & White Tee Metres included.
-     * NOTE: Replace the placeholder lat/lng values below with exact Google Maps satellite pins
-     * or use the built-in "Calibrate" button on the course!
+     * `mid.alt` represents elevation in metres above sea level (optional until calibrated).
      */
     const defaultCourseData = [
-      { hole: 1,  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880 }, front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864 }, back: { lat: -36.7701, lng: 174.5863 } },
-      { hole: 2,  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860 }, front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844 }, back: { lat: -36.7668, lng: 174.5843 } },
-      { hole: 3,  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848 }, front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857 }, back: { lat: -36.7678, lng: 174.5858 } },
-      { hole: 4,  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860 }, front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876 }, back: { lat: -36.7709, lng: 174.5877 } },
-      { hole: 5,  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878 }, front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893 }, back: { lat: -36.7742, lng: 174.5894 } },
-      { hole: 6,  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896 }, front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911 }, back: { lat: -36.7711, lng: 174.5912 } },
-      { hole: 7,  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913 }, front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907 }, back: { lat: -36.7694, lng: 174.5906 } },
-      { hole: 8,  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904 }, front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894 }, back: { lat: -36.7724, lng: 174.5893 } },
-      { hole: 9,  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891 }, front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881 }, back: { lat: -36.7752, lng: 174.5880 } },
-      { hole: 10, par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876 }, front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871 }, back: { lat: -36.7770, lng: 174.5870 } },
-      { hole: 11, par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868 }, front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854 }, back: { lat: -36.7802, lng: 174.5853 } },
-      { hole: 12, par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850 }, front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837 }, back: { lat: -36.7783, lng: 174.5836 } },
-      { hole: 13, par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835 }, front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824 }, back: { lat: -36.7748, lng: 174.5823 } },
-      { hole: 14, par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826 }, front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843 }, back: { lat: -36.7772, lng: 174.5844 } },
-      { hole: 15, par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846 }, front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863 }, back: { lat: -36.7802, lng: 174.5864 } },
-      { hole: 16, par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868 }, front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875 }, back: { lat: -36.7790, lng: 174.5876 } },
-      { hole: 17, par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877 }, front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883 }, back: { lat: -36.7760, lng: 174.5884 } },
-      { hole: 18, par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880 }, back: { lat: -36.7745, lng: 174.5879 } }
+      { hole: 1,  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880 }, front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
+      { hole: 2,  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860 }, front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
+      { hole: 3,  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848 }, front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
+      { hole: 4,  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860 }, front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
+      { hole: 5,  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878 }, front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
+      { hole: 6,  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896 }, front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
+      { hole: 7,  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913 }, front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
+      { hole: 8,  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904 }, front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
+      { hole: 9,  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891 }, front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
+      { hole: 10, par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876 }, front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
+      { hole: 11, par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868 }, front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
+      { hole: 12, par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850 }, front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
+      { hole: 13, par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835 }, front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
+      { hole: 14, par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826 }, front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
+      { hole: 15, par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846 }, front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
+      { hole: 16, par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868 }, front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
+      { hole: 17, par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877 }, front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
+      { hole: 18, par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
     ];
 
-    // Load any calibrated overrides from localStorage
     let courseData = JSON.parse(localStorage.getItem('huapai_course_data')) || defaultCourseData;
     let currentHole = 1;
     let isAutoHole = true;
     let useYards = false;
     let userPos = null;
 
-    // DOM Elements
     const holeStrip = document.getElementById('holeStrip');
     const holeNumDisplay = document.getElementById('holeNumDisplay');
     const holeMetaDisplay = document.getElementById('holeMetaDisplay');
     const autoBadge = document.getElementById('autoBadge');
     const gpsDot = document.getElementById('gpsDot');
     const gpsStatus = document.getElementById('gpsStatus');
+    const elevBubble = document.getElementById('elevBubble');
+    const elevValue = document.getElementById('elevValue');
     const distBack = document.getElementById('distBack');
     const distMid = document.getElementById('distMid');
     const distFront = document.getElementById('distFront');
 
-    // Initialize Hole Strip Pills
     function renderHolePills() {
       holeStrip.innerHTML = '';
       courseData.forEach(h => {
@@ -507,6 +550,31 @@
       updateUI();
     }
 
+    function updateElevationBubble(holeObj) {
+      elevBubble.classList.remove('up', 'down');
+      const midAlt = holeObj.mid && typeof holeObj.mid.alt === 'number' ? holeObj.mid.alt : null;
+      const userAlt = userPos && typeof userPos.alt === 'number' ? userPos.alt : null;
+
+      if (midAlt === null || userAlt === null) {
+        elevValue.textContent = '--';
+        return;
+      }
+
+      const diffMetres = midAlt - userAlt;
+      const displayVal = useYards ? Math.round(diffMetres * 1.09361) : Math.round(diffMetres);
+      const unit = useYards ? 'yd' : 'm';
+
+      if (displayVal > 0) {
+        elevBubble.classList.add('up');
+        elevValue.textContent = `+${displayVal}${unit}`;
+      } else if (displayVal < 0) {
+        elevBubble.classList.add('down');
+        elevValue.textContent = `${displayVal}${unit}`;
+      } else {
+        elevValue.textContent = `0${unit}`;
+      }
+    }
+
     function updateUI() {
       const holeObj = courseData.find(h => h.hole === currentHole);
       holeNumDisplay.textContent = holeObj.hole;
@@ -514,7 +582,6 @@
       autoBadge.style.display = isAutoHole ? 'inline-block' : 'none';
       document.getElementById('calHoleNum').textContent = holeObj.hole;
 
-      // Update active pill & scroll into view
       document.querySelectorAll('.hole-pill').forEach((pill, idx) => {
         const active = (idx + 1) === currentHole;
         pill.classList.toggle('active', active);
@@ -523,27 +590,22 @@
         }
       });
 
-      // Update units
       const unitStr = useYards ? 'yd' : 'm';
       document.getElementById('unitBack').textContent = unitStr;
       document.getElementById('unitMid').textContent = unitStr;
       document.getElementById('unitFront').textContent = unitStr;
       document.getElementById('unitToggleBtn').textContent = useYards ? 'Yards' : 'Metres';
 
-      // Calculate Distances if GPS is available
       if (userPos) {
         const factor = useYards ? 1.09361 : 1;
-        const dBack = Math.round(haversineMetres(userPos, holeObj.back) * factor);
-        const dMid = Math.round(haversineMetres(userPos, holeObj.mid) * factor);
-        const dFront = Math.round(haversineMetres(userPos, holeObj.front) * factor);
-
-        distBack.textContent = dBack;
-        distMid.textContent = dMid;
-        distFront.textContent = dFront;
+        distBack.textContent = Math.round(haversineMetres(userPos, holeObj.back) * factor);
+        distMid.textContent = Math.round(haversineMetres(userPos, holeObj.mid) * factor);
+        distFront.textContent = Math.round(haversineMetres(userPos, holeObj.front) * factor);
       }
+
+      updateElevationBubble(holeObj);
     }
 
-    // Haversine Formula (returns distance in metres)
     function haversineMetres(pos1, pos2) {
       const R = 6371000;
       const toRad = deg => deg * Math.PI / 180;
@@ -556,7 +618,6 @@
       return R * c;
     }
 
-    // Auto-detect which hole the player is closest to (checks minimum distance to tee or green)
     function detectClosestHole(pos) {
       let bestHole = 1;
       let minScore = Infinity;
@@ -574,7 +635,6 @@
       return bestHole;
     }
 
-    // Start Live GPS Tracking immediately on load
     function startGPS() {
       if (!('geolocation' in navigator)) {
         gpsDot.className = 'gps-dot error';
@@ -586,7 +646,8 @@
         (position) => {
           userPos = {
             lat: position.coords.latitude,
-            lng: position.coords.longitude
+            lng: position.coords.longitude,
+            alt: typeof position.coords.altitude === 'number' ? position.coords.altitude : null
           };
           const acc = Math.round(position.coords.accuracy);
           gpsDot.className = 'gps-dot active';
@@ -610,23 +671,25 @@
       );
     }
 
-    // Calibration Helper
     function capturePoint(pointType) {
       if (!userPos) {
         alert('Waiting for GPS lock first...');
         return;
       }
       const idx = courseData.findIndex(h => h.hole === currentHole);
-      courseData[idx][pointType] = {
+      const pointData = {
         lat: Number(userPos.lat.toFixed(6)),
         lng: Number(userPos.lng.toFixed(6))
       };
+      if (pointType === 'mid' && typeof userPos.alt === 'number') {
+        pointData.alt = Number(userPos.alt.toFixed(1));
+      }
+      courseData[idx][pointType] = pointData;
       localStorage.setItem('huapai_course_data', JSON.stringify(courseData));
       document.getElementById('exportBox').value = JSON.stringify(courseData, null, 2);
       updateUI();
     }
 
-    // Event Listeners
     document.getElementById('prevHole').onclick = () => {
       selectHoleManual(currentHole === 1 ? 18 : currentHole - 1);
     };
@@ -654,7 +717,6 @@
       }
     };
 
-    // Boot
     renderHolePills();
     updateUI();
     startGPS();
