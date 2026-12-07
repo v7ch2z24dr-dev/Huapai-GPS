@@ -34,8 +34,9 @@
       color: var(--text-primary);
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       min-height: 100dvh;
-      padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 24px);
+      padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 20px);
       max-width: 480px;
       margin: 0 auto;
     }
@@ -45,7 +46,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 4px 18px;
+      padding: 8px 4px;
+      flex-shrink: 0;
     }
 
     .course-title {
@@ -86,118 +88,26 @@
       background-color: #FF3B30;
     }
 
-    /* Hole Selector Strip */
-    .hole-selector-card {
-      background: var(--card);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .hole-header {
+    /* Vertically Centered Distances */
+    .distances-wrapper {
+      flex: 1;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .hole-nav-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--bg);
-      color: var(--text-primary);
-      font-size: 18px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      transition: transform 0.12s ease, background 0.2s ease;
+      padding: 16px 0;
     }
 
-    .hole-nav-btn:active {
-      transform: scale(0.92);
-      background: #E5E5EA;
-    }
-
-    .hole-info {
-      text-align: center;
-    }
-
-    .hole-number {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .hole-meta {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      font-weight: 500;
-    }
-
-    .auto-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-
-    /* Horizontal Scroll Hole Pills */
-    .hole-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .hole-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .hole-pill {
-      flex: 0 0 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text-secondary);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .hole-pill.active {
-      background: var(--text-primary);
-      color: #FFFFFF;
-      border-color: var(--text-primary);
-    }
-
-    /* Main Distance Cards */
     .distances-container {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      flex: 1;
+      width: 100%;
     }
 
     .dist-card {
       background: var(--card);
       border-radius: var(--radius-lg);
-      padding: 22px 26px;
+      padding: 20px 24px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       display: flex;
@@ -208,7 +118,7 @@
     .dist-card.middle {
       background: linear-gradient(145deg, #FFFFFF 0%, #F4F9F6 100%);
       border: 1px solid rgba(46, 125, 91, 0.18);
-      padding: 28px 26px;
+      padding: 26px 24px;
     }
 
     .dist-label {
@@ -236,7 +146,7 @@
     }
 
     .dist-value {
-      font-size: 44px;
+      font-size: 42px;
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -244,7 +154,7 @@
     }
 
     .dist-card.middle .dist-value {
-      font-size: 62px;
+      font-size: 60px;
       color: var(--text-primary);
     }
 
@@ -254,25 +164,132 @@
       color: var(--text-secondary);
     }
 
-    /* Footer Controls */
-    footer {
-      margin-top: 20px;
+    /* Bottom Dock (Hole Selector + Utilities) */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hole-selector-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .hole-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hole-nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .hole-nav-btn:active {
+      transform: scale(0.92);
+      background: #E5E5EA;
+    }
+
+    .hole-info {
+      text-align: center;
+    }
+
+    .hole-number {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .hole-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .auto-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Horizontal Scroll Hole Pills */
+    .hole-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .hole-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hole-pill {
+      flex: 0 0 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hole-pill.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    /* Footer Controls */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .text-btn {
+      flex: 1;
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 10px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--text-primary);
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      white-space: nowrap;
     }
 
     .text-btn:active {
@@ -282,10 +299,9 @@
     /* Calibration Drawer */
     .calibration-panel {
       display: none;
-      margin-top: 14px;
       background: var(--card);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 14px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
@@ -297,21 +313,21 @@
     .cal-title {
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .cal-desc {
       font-size: 12px;
       color: var(--text-secondary);
       line-height: 1.4;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .cal-btn {
@@ -331,7 +347,7 @@
 
     .export-area {
       width: 100%;
-      height: 70px;
+      height: 64px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       padding: 8px;
@@ -353,75 +369,79 @@
     </div>
   </header>
 
-  <section class="hole-selector-card">
-    <div class="hole-header">
-      <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
-      <div class="hole-info">
-        <div class="hole-number">
-          Hole <span id="holeNumDisplay">1</span>
-          <span class="auto-badge" id="autoBadge">AUTO</span>
+  <main class="distances-wrapper">
+    <div class="distances-container">
+      <div class="dist-card">
+        <div>
+          <div class="dist-label">Back</div>
+          <div class="dist-sub">Back edge of green</div>
         </div>
-        <div class="hole-meta" id="holeMetaDisplay">Par 5 · 479m White</div>
+        <div class="dist-value-wrap">
+          <span class="dist-value" id="distBack">--</span>
+          <span class="dist-unit" id="unitBack">m</span>
+        </div>
       </div>
-      <button class="hole-nav-btn" id="nextHole" aria-label="Next Hole">›</button>
-    </div>
-    <div class="hole-strip" id="holeStrip"></div>
-  </section>
 
-  <main class="distances-container">
-    <div class="dist-card">
-      <div>
-        <div class="dist-label">Back</div>
-        <div class="dist-sub">Back edge of green</div>
+      <div class="dist-card middle">
+        <div>
+          <div class="dist-label">Middle</div>
+          <div class="dist-sub">Center of green</div>
+        </div>
+        <div class="dist-value-wrap">
+          <span class="dist-value" id="distMid">--</span>
+          <span class="dist-unit" id="unitMid">m</span>
+        </div>
       </div>
-      <div class="dist-value-wrap">
-        <span class="dist-value" id="distBack">--</span>
-        <span class="dist-unit" id="unitBack">m</span>
-      </div>
-    </div>
 
-    <div class="dist-card middle">
-      <div>
-        <div class="dist-label">Middle</div>
-        <div class="dist-sub">Center of green</div>
-      </div>
-      <div class="dist-value-wrap">
-        <span class="dist-value" id="distMid">--</span>
-        <span class="dist-unit" id="unitMid">m</span>
-      </div>
-    </div>
-
-    <div class="dist-card">
-      <div>
-        <div class="dist-label">Front</div>
-        <div class="dist-sub">Front edge of green</div>
-      </div>
-      <div class="dist-value-wrap">
-        <span class="dist-value" id="distFront">--</span>
-        <span class="dist-unit" id="unitFront">m</span>
+      <div class="dist-card">
+        <div>
+          <div class="dist-label">Front</div>
+          <div class="dist-sub">Front edge of green</div>
+        </div>
+        <div class="dist-value-wrap">
+          <span class="dist-value" id="distFront">--</span>
+          <span class="dist-unit" id="unitFront">m</span>
+        </div>
       </div>
     </div>
   </main>
 
-  <footer>
-    <button class="text-btn" id="reAutoBtn">Auto-Detect Hole</button>
-    <button class="text-btn" id="unitToggleBtn">Units: Metres</button>
-    <button class="text-btn" id="calToggleBtn">Calibrate</button>
-  </footer>
+  <div class="bottom-dock">
+    <section class="calibration-panel" id="calPanel">
+      <div class="cal-title">Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
+      <div class="cal-desc">
+        Stand on the tee or green and tap below to save your current GPS to this hole in your phone's memory, then copy the JSON to update GitHub.
+      </div>
+      <div class="cal-grid">
+        <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
+        <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
+        <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
+        <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
+      </div>
+      <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
+    </section>
 
-  <section class="calibration-panel" id="calPanel">
-    <div class="cal-title">Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
-    <div class="cal-desc">
-      Stand on the tee or green and tap below to save your current GPS to this hole in your phone's memory, then copy the JSON to update GitHub.
-    </div>
-    <div class="cal-grid">
-      <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
-      <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
-      <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
-      <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
-    </div>
-    <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
-  </section>
+    <section class="hole-selector-card">
+      <div class="hole-header">
+        <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
+        <div class="hole-info">
+          <div class="hole-number">
+            Hole <span id="holeNumDisplay">1</span>
+            <span class="auto-badge" id="autoBadge">AUTO</span>
+          </div>
+          <div class="hole-meta" id="holeMetaDisplay">Par 5 · 479m White</div>
+        </div>
+        <button class="hole-nav-btn" id="nextHole" aria-label="Next Hole">›</button>
+      </div>
+      <div class="hole-strip" id="holeStrip"></div>
+    </section>
+
+    <footer>
+      <button class="text-btn" id="reAutoBtn">Auto Hole</button>
+      <button class="text-btn" id="unitToggleBtn">Metres</button>
+      <button class="text-btn" id="calToggleBtn">Calibrate</button>
+    </footer>
+  </div>
 
   <script>
     /**
@@ -508,7 +528,7 @@
       document.getElementById('unitBack').textContent = unitStr;
       document.getElementById('unitMid').textContent = unitStr;
       document.getElementById('unitFront').textContent = unitStr;
-      document.getElementById('unitToggleBtn').textContent = useYards ? 'Units: Yards' : 'Units: Metres';
+      document.getElementById('unitToggleBtn').textContent = useYards ? 'Yards' : 'Metres';
 
       // Calculate Distances if GPS is available
       if (userPos) {
@@ -544,7 +564,6 @@
       courseData.forEach(h => {
         const dTee = haversineMetres(pos, h.tee);
         const dMid = haversineMetres(pos, h.mid);
-        // Closest point along the hole corridor (tee or green)
         const holeProximity = Math.min(dTee, dMid);
         if (holeProximity < minScore) {
           minScore = holeProximity;
