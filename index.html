@@ -13,12 +13,18 @@
       --card: #FFFFFF;
       --text-primary: #1D1D1F;
       --text-secondary: #86868B;
+      --navy-subtle: #243B53;
       --accent: #2E7D5B;
       --accent-soft: #E8F3EE;
+      --warn-soft: #FFF4E5;
+      --warn-text: #9A4E00;
+      --twilight-soft: #EBF1F8;
       --border: rgba(0, 0, 0, 0.06);
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
       --radius-lg: 24px;
       --radius-md: 16px;
+      --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -28,27 +34,54 @@
       padding: 0;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
       background-color: var(--bg);
       color: var(--text-primary);
+    }
+
+    .app-shell {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 100dvh;
-      padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 20px);
+      height: 100%;
+      width: 100%;
       max-width: 480px;
       margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 16px) + 8px) 20px calc(env(safe-area-inset-bottom, 20px) + 8px);
+    }
+
+    @media (display-mode: standalone) {
+      .app-shell {
+        padding-top: calc(env(safe-area-inset-top, 16px) + 20px);
+      }
     }
 
     /* Header */
     header {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: center;
+      align-items: start;
       gap: 8px;
-      padding: 8px 4px;
+      padding: 4px 4px 8px;
       flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding-top: 4px;
     }
 
     .course-title {
@@ -56,10 +89,54 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--navy-subtle);
+      opacity: 0.78;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .twilight-switch {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: var(--twilight-soft);
+      color: var(--navy-subtle);
+      border: 1px solid rgba(36, 59, 83, 0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        transform 0.36s var(--spring-pop),
+        background-color 0.22s var(--ease-out),
+        color 0.22s var(--ease-out);
+      will-change: transform;
+    }
+
+    .twilight-switch.visible {
+      display: inline-flex;
+    }
+
+    .twilight-switch.active {
+      background: var(--navy-subtle);
+      color: #FFFFFF;
+      border-color: var(--navy-subtle);
+    }
+
+    .twilight-switch:active,
+    .twilight-switch.is-popping {
+      transform: scale(1.1);
+    }
+
+    /* Center Stack: Altitude Bubble + Wind & Club Suggestion underneath */
+    .center-telemetry {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
     }
 
     .elev-bubble {
@@ -77,6 +154,7 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       border: 1px solid var(--border);
       white-space: nowrap;
+      transition: transform 0.35s var(--spring-pop), background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
     }
 
     .elev-bubble .elev-sub {
@@ -97,8 +175,45 @@
       color: var(--accent);
     }
 
+    .wind-club-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.025);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .club-tag {
+      font-weight: 700;
+      color: var(--navy-subtle);
+      background: var(--twilight-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+
+    .club-tag.into {
+      color: #9A4E00;
+      background: var(--warn-soft);
+    }
+
+    .club-tag.helping {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
     .gps-pill {
       justify-self: end;
+      margin-top: 4px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -135,31 +250,37 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 16px 0;
+      padding: 8px 0;
+      min-height: 0;
     }
 
     .distances-container {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
     }
 
     .dist-card {
       background: var(--card);
       border-radius: var(--radius-lg);
-      padding: 20px 24px;
+      padding: 16px 24px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transition: transform 0.38s var(--spring-pop);
     }
 
     .dist-card.middle {
       background: linear-gradient(145deg, #FFFFFF 0%, #F4F9F6 100%);
       border: 1px solid rgba(46, 125, 91, 0.18);
-      padding: 26px 24px;
+      padding: 20px 24px;
+    }
+
+    .dist-card.bump {
+      transform: scale(1.018);
     }
 
     .dist-label {
@@ -177,7 +298,7 @@
     .dist-sub {
       font-size: 12px;
       color: var(--text-secondary);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .dist-value-wrap {
@@ -187,7 +308,7 @@
     }
 
     .dist-value {
-      font-size: 42px;
+      font-size: 38px;
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -195,7 +316,7 @@
     }
 
     .dist-card.middle .dist-value {
-      font-size: 60px;
+      font-size: 54px;
       color: var(--text-primary);
     }
 
@@ -205,7 +326,7 @@
       color: var(--text-secondary);
     }
 
-    /* Bottom Dock (Hole Selector + Utilities) */
+    /* Bottom Dock */
     .bottom-dock {
       display: flex;
       flex-direction: column;
@@ -216,7 +337,7 @@
     .hole-selector-card {
       background: var(--card);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 14px 16px 16px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
@@ -228,25 +349,42 @@
       margin-bottom: 12px;
     }
 
+    .hole-nav-btn,
+    .hole-pill,
+    .text-btn,
+    .cal-btn,
+    .manage-chip {
+      position: relative;
+      transform-origin: center center;
+      transition:
+        transform 0.36s var(--spring-pop),
+        background-color 0.22s var(--ease-out),
+        color 0.22s var(--ease-out),
+        box-shadow 0.28s var(--ease-out),
+        border-color 0.22s var(--ease-out);
+      will-change: transform;
+    }
+
     .hole-nav-btn {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: none;
       background: var(--bg);
       color: var(--text-primary);
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, background 0.2s ease;
     }
 
-    .hole-nav-btn:active {
-      transform: scale(0.92);
-      background: #E5E5EA;
+    .hole-nav-btn:active,
+    .hole-nav-btn.is-popping {
+      transform: scale(1.14);
+      background: #EAEAF0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     }
 
     .hole-info {
@@ -258,6 +396,11 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
+      transition: transform 0.35s var(--spring-pop);
+    }
+
+    .hole-number.pop-text {
+      transform: scale(1.06);
     }
 
     .hole-meta {
@@ -279,12 +422,14 @@
       vertical-align: middle;
     }
 
-    /* Horizontal Scroll Hole Pills */
+    /* Doubled Hole Selection Buttons (72x72px) */
     .hole-strip {
       display: flex;
-      gap: 7px;
+      gap: 10px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      overflow-y: hidden;
+      touch-action: pan-x;
+      padding: 6px 4px;
       scrollbar-width: none;
     }
 
@@ -293,22 +438,35 @@
     }
 
     .hole-pill {
-      flex: 0 0 36px;
-      height: 36px;
-      border-radius: 12px;
+      flex: 0 0 72px;
+      height: 72px;
+      border-radius: 20px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-secondary);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 21px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: all 0.2s ease;
+    }
+
+    .hole-pill:active,
+    .hole-pill.is-popping {
+      transform: scale(1.12);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
     }
 
     .hole-pill.active {
       background: var(--text-primary);
       color: #FFFFFF;
       border-color: var(--text-primary);
+      transform: scale(1.04);
+      box-shadow: 0 6px 16px rgba(29, 29, 31, 0.18);
+    }
+
+    .hole-pill.active:active,
+    .hole-pill.active.is-popping {
+      transform: scale(1.14);
     }
 
     /* Footer Controls */
@@ -333,11 +491,14 @@
       white-space: nowrap;
     }
 
-    .text-btn:active {
-      background: #E5E5EA;
+    .text-btn:active,
+    .text-btn.is-popping {
+      transform: scale(1.07);
+      background: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
     }
 
-    /* Calibration Drawer */
+    /* Drawer & Tabs */
     .calibration-panel {
       display: none;
       background: var(--card);
@@ -345,10 +506,37 @@
       padding: 14px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+      max-height: 44dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
     }
 
     .calibration-panel.open {
       display: block;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--navy-subtle);
+      color: #FFFFFF;
+      border-color: var(--navy-subtle);
     }
 
     .cal-title {
@@ -364,31 +552,105 @@
       margin-bottom: 10px;
     }
 
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+    .swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
     }
 
-    .cal-btn {
-      padding: 8px 4px;
-      border-radius: 10px;
+    .swap-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swap-select {
+      padding: 5px 8px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .small-action-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .cal-btn:active {
+    .manage-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .manage-chip {
+      min-width: 40px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
       background: var(--accent-soft);
       color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .manage-chip.out {
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .manage-chip:active,
+    .manage-chip.is-popping {
+      transform: scale(1.1);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .cal-btn {
+      padding: 8px 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-btn:active,
+    .cal-btn.is-popping {
+      transform: scale(1.1);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 6px 14px rgba(46, 125, 91, 0.14);
     }
 
     .export-area {
       width: 100%;
-      height: 64px;
+      height: 56px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       padding: 8px;
@@ -401,153 +663,515 @@
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <header>
+      <div class="header-left">
+        <div class="course-title" id="courseTitle">Huapai Golf</div>
+        <button class="twilight-switch" id="twilightSwitch" title="Toggle Wednesday Twilight 9">
+          Twilight 9
+        </button>
+      </div>
 
-  <header>
-    <div class="course-title">Huapai Golf</div>
-    <div class="elev-bubble" id="elevBubble" title="Elevation to middle of green">
-      <span id="elevValue">--</span>
-      <span class="elev-sub">to mid</span>
-    </div>
-    <div class="gps-pill">
-      <span class="gps-dot" id="gpsDot"></span>
-      <span id="gpsStatus">Locating...</span>
-    </div>
-  </header>
-
-  <main class="distances-wrapper">
-    <div class="distances-container">
-      <div class="dist-card">
-        <div>
-          <div class="dist-label">Back</div>
-          <div class="dist-sub">Back edge of green</div>
+      <div class="center-telemetry">
+        <div class="elev-bubble" id="elevBubble" title="Elevation to middle of green">
+          <span id="elevValue">--</span>
+          <span class="elev-sub">to mid</span>
         </div>
-        <div class="dist-value-wrap">
-          <span class="dist-value" id="distBack">--</span>
-          <span class="dist-unit" id="unitBack">m</span>
+        <div class="wind-club-pill" id="windClubPill" title="Rough guide only — wind changes constantly">
+          <span id="windSummary">--</span>
+          <span class="club-tag" id="clubSuggestion">--</span>
         </div>
       </div>
 
-      <div class="dist-card middle">
-        <div>
-          <div class="dist-label">Middle</div>
-          <div class="dist-sub">Center of green</div>
-        </div>
-        <div class="dist-value-wrap">
-          <span class="dist-value" id="distMid">--</span>
-          <span class="dist-unit" id="unitMid">m</span>
-        </div>
+      <div class="gps-pill">
+        <span class="gps-dot" id="gpsDot"></span>
+        <span id="gpsStatus">Locating...</span>
       </div>
+    </header>
 
-      <div class="dist-card">
-        <div>
-          <div class="dist-label">Front</div>
-          <div class="dist-sub">Front edge of green</div>
-        </div>
-        <div class="dist-value-wrap">
-          <span class="dist-value" id="distFront">--</span>
-          <span class="dist-unit" id="unitFront">m</span>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <div class="bottom-dock">
-    <section class="calibration-panel" id="calPanel">
-      <div class="cal-title">Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
-      <div class="cal-desc">
-        Stand on the tee or green and tap below to save your current GPS (and altitude for Mid) to this hole in your phone's memory.
-      </div>
-      <div class="cal-grid">
-        <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
-        <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
-        <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
-        <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
-      </div>
-      <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
-    </section>
-
-    <section class="hole-selector-card">
-      <div class="hole-header">
-        <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
-        <div class="hole-info">
-          <div class="hole-number">
-            Hole <span id="holeNumDisplay">1</span>
-            <span class="auto-badge" id="autoBadge">AUTO</span>
+    <main class="distances-wrapper">
+      <div class="distances-container">
+        <div class="dist-card">
+          <div>
+            <div class="dist-label">Back</div>
+            <div class="dist-sub">Back edge of green</div>
           </div>
-          <div class="hole-meta" id="holeMetaDisplay">Par 5 · 479m White</div>
+          <div class="dist-value-wrap">
+            <span class="dist-value" id="distBack">--</span>
+            <span class="dist-unit" id="unitBack">m</span>
+          </div>
         </div>
-        <button class="hole-nav-btn" id="nextHole" aria-label="Next Hole">›</button>
-      </div>
-      <div class="hole-strip" id="holeStrip"></div>
-    </section>
 
-    <footer>
-      <button class="text-btn" id="reAutoBtn">Auto Hole</button>
-      <button class="text-btn" id="unitToggleBtn">Metres</button>
-      <button class="text-btn" id="calToggleBtn">Calibrate</button>
-    </footer>
+        <div class="dist-card middle">
+          <div>
+            <div class="dist-label">Middle</div>
+            <div class="dist-sub">Center of green</div>
+          </div>
+          <div class="dist-value-wrap">
+            <span class="dist-value" id="distMid">--</span>
+            <span class="dist-unit" id="unitMid">m</span>
+          </div>
+        </div>
+
+        <div class="dist-card">
+          <div>
+            <div class="dist-label">Front</div>
+            <div class="dist-sub">Front edge of green</div>
+          </div>
+          <div class="dist-value-wrap">
+            <span class="dist-value" id="distFront">--</span>
+            <span class="dist-unit" id="unitFront">m</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom-dock">
+      <section class="calibration-panel" id="calPanel">
+        <div class="drawer-tabs">
+          <button class="tab-btn active" id="tabLineup" onclick="switchDrawerTab('lineup')">Round Holes</button>
+          <button class="tab-btn" id="tabPins" onclick="switchDrawerTab('pins')">Pin & Fairway</button>
+        </div>
+
+        <div id="viewLineup">
+          <div class="cal-title">Active Round Holes</div>
+          <div class="cal-desc">
+            Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
+          </div>
+
+          <div class="swap-row">
+            <span>Swap out:</span>
+            <div class="swap-controls">
+              <select class="swap-select" id="swapOutSelect"></select>
+              <span>→</span>
+              <select class="swap-select" id="swapInSelect">
+                <option value="4A">4A</option>
+              </select>
+              <button class="small-action-btn" onclick="applyHoleSwap()">Swap</button>
+            </div>
+          </div>
+
+          <div class="manage-grid" id="manageHoleGrid"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:var(--text-secondary);" id="lineupSummary"></span>
+            <button class="cal-btn" style="padding:6px 10px;" onclick="resetStandardLineup()">Reset 1–18</button>
+          </div>
+        </div>
+
+        <div id="viewPins" style="display:none;">
+          <div class="cal-title">Fairway & Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
+          <div class="cal-desc">
+            Select a hole below, then tap to capture GPS coordinates on the course.
+          </div>
+          <div class="cal-grid">
+            <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
+            <button class="cal-btn" onclick="captureFairwayPoint()">+ Fairway</button>
+            <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
+            <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
+            <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
+          </div>
+          <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
+        </div>
+      </section>
+
+      <section class="hole-selector-card">
+        <div class="hole-header">
+          <button class="hole-nav-btn" id="prevHole" aria-label="Previous Hole">‹</button>
+          <div class="hole-info">
+            <div class="hole-number" id="holeNumberTitle">
+              Hole <span id="holeNumDisplay">1</span>
+              <span class="auto-badge" id="autoBadge">AUTO</span>
+            </div>
+            <div class="hole-meta" id="holeMetaDisplay">Par 5 · 479m White</div>
+          </div>
+          <button class="hole-nav-btn" id="nextHole" aria-label="Next Hole">›</button>
+        </div>
+        <div class="hole-strip" id="holeStrip"></div>
+      </section>
+
+      <footer>
+        <button class="text-btn" id="reAutoBtn">Auto Hole</button>
+        <button class="text-btn" id="unitToggleBtn">Metres</button>
+        <button class="text-btn" id="calToggleBtn">Setup</button>
+      </footer>
+    </div>
   </div>
 
   <script>
     /**
-     * HUAPAI GOLF CLUB - COURSE DATA
-     * Official Par & White Tee Metres included.
-     * `mid.alt` represents elevation in metres above sea level (optional until calibrated).
+     * HUAPAI GOLF CLUB - HOLE LIBRARY
+     * Includes standard holes 1-18 plus interim hole "4A".
      */
-    const defaultCourseData = [
-      { hole: 1,  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880 }, front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
-      { hole: 2,  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860 }, front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
-      { hole: 3,  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848 }, front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
-      { hole: 4,  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860 }, front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
-      { hole: 5,  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878 }, front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
-      { hole: 6,  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896 }, front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
-      { hole: 7,  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913 }, front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
-      { hole: 8,  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904 }, front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
-      { hole: 9,  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891 }, front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
-      { hole: 10, par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876 }, front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
-      { hole: 11, par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868 }, front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
-      { hole: 12, par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850 }, front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
-      { hole: 13, par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835 }, front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
-      { hole: 14, par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826 }, front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
-      { hole: 15, par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846 }, front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
-      { hole: 16, par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868 }, front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
-      { hole: 17, par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877 }, front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
-      { hole: 18, par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
-    ];
+    const defaultHoleLibrary = {
+      "1":  { id: "1",  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880 }, fairway: [], front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
+      "2":  { id: "2",  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860 }, fairway: [], front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
+      "3":  { id: "3",  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848 }, fairway: [], front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
+      "4":  { id: "4",  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860 }, fairway: [], front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
+      "4A": { id: "4A", par: 3, metres: 135, tee: { lat: -36.7710, lng: 174.5877 }, fairway: [], front: { lat: -36.7719, lng: 174.5883 }, mid: { lat: -36.7720, lng: 174.5884, alt: null }, back: { lat: -36.7721, lng: 174.5885 } },
+      "5":  { id: "5",  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878 }, fairway: [], front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
+      "6":  { id: "6",  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896 }, fairway: [], front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
+      "7":  { id: "7",  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913 }, fairway: [], front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
+      "8":  { id: "8",  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904 }, fairway: [], front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
+      "9":  { id: "9",  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891 }, fairway: [], front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
+      "10": { id: "10", par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876 }, fairway: [], front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
+      "11": { id: "11", par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868 }, fairway: [], front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
+      "12": { id: "12", par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850 }, fairway: [], front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
+      "13": { id: "13", par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835 }, fairway: [], front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
+      "14": { id: "14", par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826 }, fairway: [], front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
+      "15": { id: "15", par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846 }, fairway: [], front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
+      "16": { id: "16", par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868 }, fairway: [], front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
+      "17": { id: "17", par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877 }, fairway: [], front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
+      "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
+    };
 
-    let courseData = JSON.parse(localStorage.getItem('huapai_course_data')) || defaultCourseData;
-    let currentHole = 1;
+    const twilightLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "18"];
+    const defaultActiveLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+
+    let holeLibrary = JSON.parse(localStorage.getItem('huapai_hole_library')) || defaultHoleLibrary;
+    if (!holeLibrary["4A"]) holeLibrary["4A"] = { ...defaultHoleLibrary["4A"] };
+
+    let customLineup = JSON.parse(localStorage.getItem('huapai_active_lineup')) || [...defaultActiveLineup];
+    if (!customLineup.length) customLineup = [...defaultActiveLineup];
+
+    let isTwilightMode = false;
+    let activeLineup = [...customLineup];
+    let currentHoleId = activeLineup[0];
     let isAutoHole = true;
+    let hasInitialLock = false;
     let useYards = false;
     let userPos = null;
 
+    // Wind state (from Open-Meteo: speed in km/h, direction in degrees FROM)
+    let windData = null;
+    let lastWindFetchAt = 0;
+    let lastWindFetchPos = null;
+
+    const courseTitle = document.getElementById('courseTitle');
+    const twilightSwitch = document.getElementById('twilightSwitch');
     const holeStrip = document.getElementById('holeStrip');
+    const manageHoleGrid = document.getElementById('manageHoleGrid');
     const holeNumDisplay = document.getElementById('holeNumDisplay');
+    const holeNumberTitle = document.getElementById('holeNumberTitle');
     const holeMetaDisplay = document.getElementById('holeMetaDisplay');
     const autoBadge = document.getElementById('autoBadge');
     const gpsDot = document.getElementById('gpsDot');
     const gpsStatus = document.getElementById('gpsStatus');
     const elevBubble = document.getElementById('elevBubble');
     const elevValue = document.getElementById('elevValue');
+    const windSummary = document.getElementById('windSummary');
+    const clubSuggestion = document.getElementById('clubSuggestion');
     const distBack = document.getElementById('distBack');
     const distMid = document.getElementById('distMid');
     const distFront = document.getElementById('distFront');
+    const distCards = document.querySelectorAll('.dist-card');
+    const calPanel = document.getElementById('calPanel');
+
+    document.addEventListener('touchmove', (e) => {
+      if (!e.target.closest('.hole-strip') && !e.target.closest('.calibration-panel.open')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    function isWednesdayAfter3PM() {
+      const now = new Date();
+      return now.getDay() === 3 && now.getHours() >= 15;
+    }
+
+    function syncTwilightWindow() {
+      const eligible = isWednesdayAfter3PM();
+      twilightSwitch.classList.toggle('visible', eligible);
+      courseTitle.style.display = eligible ? 'none' : 'block';
+
+      if (!eligible && isTwilightMode) {
+        isTwilightMode = false;
+        activeLineup = [...customLineup];
+        if (!activeLineup.includes(currentHoleId)) currentHoleId = activeLineup[0];
+        renderHolePills();
+        renderManageGrid();
+        updateUI();
+      }
+      twilightSwitch.classList.toggle('active', isTwilightMode);
+    }
+
+    function toggleTwilightMode() {
+      if (!isWednesdayAfter3PM()) return;
+      triggerPop(twilightSwitch);
+      isTwilightMode = !isTwilightMode;
+      activeLineup = isTwilightMode ? [...twilightLineup] : [...customLineup];
+      if (!activeLineup.includes(currentHoleId)) {
+        currentHoleId = activeLineup[0];
+      }
+      twilightSwitch.classList.toggle('active', isTwilightMode);
+      renderHolePills();
+      renderManageGrid();
+      updateUI();
+      pulseHoleFeedback();
+    }
+
+    twilightSwitch.onclick = toggleTwilightMode;
+
+    function saveRoundState() {
+      localStorage.setItem('huapai_hole_library', JSON.stringify(holeLibrary));
+      localStorage.setItem('huapai_active_lineup', JSON.stringify(customLineup));
+    }
+
+    function triggerPop(el, className = 'is-popping', duration = 160) {
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+      setTimeout(() => el.classList.remove(className), duration);
+    }
+
+    function pulseHoleFeedback() {
+      triggerPop(holeNumberTitle, 'pop-text', 220);
+      distCards.forEach((card, idx) => {
+        setTimeout(() => {
+          triggerPop(card, 'bump', 240);
+        }, idx * 28);
+      });
+    }
+
+    function switchDrawerTab(tab) {
+      const isLineup = tab === 'lineup';
+      document.getElementById('tabLineup').classList.toggle('active', isLineup);
+      document.getElementById('tabPins').classList.toggle('active', !isLineup);
+      document.getElementById('viewLineup').style.display = isLineup ? 'block' : 'none';
+      document.getElementById('viewPins').style.display = isLineup ? 'none' : 'block';
+    }
 
     function renderHolePills() {
       holeStrip.innerHTML = '';
-      courseData.forEach(h => {
+      activeLineup.forEach(holeId => {
         const btn = document.createElement('button');
-        btn.className = 'hole-pill' + (h.hole === currentHole ? ' active' : '');
-        btn.textContent = h.hole;
-        btn.onclick = () => selectHoleManual(h.hole);
+        btn.className = 'hole-pill' + (holeId === currentHoleId ? ' active' : '');
+        btn.textContent = holeId;
+        btn.onclick = () => {
+          triggerPop(btn);
+          selectHoleManual(holeId);
+        };
         holeStrip.appendChild(btn);
       });
     }
 
-    function selectHoleManual(holeNumber) {
-      isAutoHole = false;
-      currentHole = holeNumber;
+    function renderManageGrid() {
+      const allHoleIds = ["1", "2", "3", "4", "4A", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+      manageHoleGrid.innerHTML = '';
+
+      allHoleIds.forEach(id => {
+        const inPlay = activeLineup.includes(id);
+        const chip = document.createElement('button');
+        chip.className = 'manage-chip' + (inPlay ? '' : ' out');
+        chip.textContent = id;
+        chip.title = inPlay ? `Hole ${id} in play (tap to set out)` : `Hole ${id} out of play (tap to add)`;
+        chip.onclick = () => {
+          triggerPop(chip);
+          toggleHoleInPlay(id);
+        };
+        manageHoleGrid.appendChild(chip);
+      });
+
+      const swapOutSelect = document.getElementById('swapOutSelect');
+      const prevSwapOut = swapOutSelect.value;
+      swapOutSelect.innerHTML = '';
+      activeLineup.forEach(id => {
+        if (id !== "4A") {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = `Hole ${id}`;
+          swapOutSelect.appendChild(opt);
+        }
+      });
+      if (prevSwapOut && [...swapOutSelect.options].some(o => o.value === prevSwapOut)) {
+        swapOutSelect.value = prevSwapOut;
+      } else if ([...swapOutSelect.options].some(o => o.value === "8")) {
+        swapOutSelect.value = "8";
+      }
+
+      const modeLabel = isTwilightMode ? ' (Twilight 9)' : '';
+      document.getElementById('lineupSummary').textContent = `${activeLineup.length} holes in active round${modeLabel}`;
+    }
+
+    function toggleHoleInPlay(holeId) {
+      if (isTwilightMode) {
+        isTwilightMode = false;
+        twilightSwitch.classList.remove('active');
+        customLineup = [...activeLineup];
+      }
+      const idx = customLineup.indexOf(holeId);
+      if (idx !== -1) {
+        if (customLineup.length <= 1) return;
+        customLineup.splice(idx, 1);
+      } else {
+        const order = ["1", "2", "3", "4", "4A", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+        const targetOrder = order.indexOf(holeId);
+        let insertAt = customLineup.findIndex(id => order.indexOf(id) > targetOrder);
+        if (insertAt === -1) insertAt = customLineup.length;
+        customLineup.splice(insertAt, 0, holeId);
+      }
+      activeLineup = [...customLineup];
+      if (!activeLineup.includes(currentHoleId)) {
+        currentHoleId = activeLineup[0];
+      }
+      saveRoundState();
+      renderHolePills();
+      renderManageGrid();
       updateUI();
+    }
+
+    function applyHoleSwap() {
+      if (isTwilightMode) {
+        isTwilightMode = false;
+        twilightSwitch.classList.remove('active');
+        customLineup = [...activeLineup];
+      }
+      const outId = document.getElementById('swapOutSelect').value;
+      const inId = document.getElementById('swapInSelect').value;
+      if (!outId || !inId || outId === inId) return;
+
+      const outIdx = customLineup.indexOf(outId);
+      if (outIdx === -1) return;
+
+      const existingInIdx = customLineup.indexOf(inId);
+      if (existingInIdx !== -1) {
+        customLineup.splice(existingInIdx, 1);
+      }
+
+      const finalIdx = customLineup.indexOf(outId);
+      customLineup.splice(finalIdx, 1, inId);
+
+      activeLineup = [...customLineup];
+      if (currentHoleId === outId) {
+        currentHoleId = inId;
+      }
+
+      saveRoundState();
+      renderHolePills();
+      renderManageGrid();
+      updateUI();
+      pulseHoleFeedback();
+    }
+
+    function resetStandardLineup() {
+      isTwilightMode = false;
+      twilightSwitch.classList.remove('active');
+      customLineup = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+      activeLineup = [...customLineup];
+      if (!activeLineup.includes(currentHoleId)) {
+        currentHoleId = activeLineup[0];
+      }
+      saveRoundState();
+      renderHolePills();
+      renderManageGrid();
+      updateUI();
+      pulseHoleFeedback();
+    }
+
+    function selectHoleManual(holeId) {
+      isAutoHole = false;
+      currentHoleId = holeId;
+      updateUI();
+      pulseHoleFeedback();
+    }
+
+    function haversineMetres(pos1, pos2) {
+      const R = 6371000;
+      const toRad = deg => deg * Math.PI / 180;
+      const dLat = toRad(pos2.lat - pos1.lat);
+      const dLon = toRad(pos2.lng - pos1.lng);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(pos1.lat)) * Math.cos(toRad(pos2.lat)) *
+                Math.sin(dLon / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // Initial bearing in degrees (0-360 clockwise from True North) from pos1 to pos2
+    function bearingDegrees(pos1, pos2) {
+      const toRad = deg => deg * Math.PI / 180;
+      const toDeg = rad => rad * 180 / Math.PI;
+      const φ1 = toRad(pos1.lat);
+      const φ2 = toRad(pos2.lat);
+      const Δλ = toRad(pos2.lng - pos1.lng);
+      const y = Math.sin(Δλ) * Math.cos(φ2);
+      const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function compass8(deg) {
+      const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+    }
+
+    // Fetch current wind from Open-Meteo (free, no key needed)
+    async function maybeFetchWind(pos) {
+      if (!pos) return;
+      const now = Date.now();
+      const movedFar = lastWindFetchPos ? haversineMetres(lastWindFetchPos, pos) > 1000 : true;
+      const expired = (now - lastWindFetchAt) > 10 * 60 * 1000;
+      if (!movedFar && !expired) return;
+
+      lastWindFetchAt = now;
+      lastWindFetchPos = { lat: pos.lat, lng: pos.lng };
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${pos.lat.toFixed(4)}&longitude=${pos.lng.toFixed(4)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && json.current && typeof json.current.wind_speed_10m === 'number' && typeof json.current.wind_direction_10m === 'number') {
+          windData = {
+            speedKmh: json.current.wind_speed_10m,
+            fromDeg: json.current.wind_direction_10m
+          };
+          updateUI();
+        }
+      } catch (e) {
+        console.warn('Wind fetch skipped:', e);
+      }
+    }
+
+    // Rough suggestion only (-3 to +3 clubs) based on headwind/tailwind component toward green centre
+    function computeClubSuggestion(pos, midTarget, wind) {
+      if (!pos || !midTarget || !wind) {
+        return { label: '--', cls: '' };
+      }
+      const shotBearing = bearingDegrees(pos, midTarget);
+      // Meteorological wind_direction_10m is direction wind blows FROM; add 180 for direction wind blows TO
+      const windBlowTo = (wind.fromDeg + 180) % 360;
+      const diffRad = (windBlowTo - shotBearing) * Math.PI / 180;
+      // Positive = headwind (into), Negative = tailwind (helping)
+      const headwindKmh = wind.speedKmh * Math.cos(diffRad);
+
+      // Roughly ~1 club per ~10 km/h head/tail component (cautious guide for variable course wind)
+      const rawClubs = Math.round(headwindKmh / 10);
+      const clubs = Math.max(-3, Math.min(3, rawClubs));
+
+      if (clubs > 0) {
+        return { label: `+${clubs} club${clubs > 1 ? 's' : ''}`, cls: 'into' };
+      } else if (clubs < 0) {
+        const absC = Math.abs(clubs);
+        return { label: `-${absC} club${absC > 1 ? 's' : ''}`, cls: 'helping' };
+      } else {
+        return { label: 'Even', cls: '' };
+      }
+    }
+
+    function updateWindClubPill(holeObj) {
+      clubSuggestion.classList.remove('into', 'helping');
+      if (!windData) {
+        windSummary.textContent = 'Wind --';
+        clubSuggestion.textContent = '--';
+        return;
+      }
+      const speedRound = Math.round(windData.speedKmh);
+      const fromCompass = compass8(windData.fromDeg);
+      windSummary.textContent = `${speedRound}km/h ${fromCompass}`;
+
+      const sug = computeClubSuggestion(userPos, holeObj.mid, windData);
+      clubSuggestion.textContent = sug.label;
+      if (sug.cls) clubSuggestion.classList.add(sug.cls);
     }
 
     function updateElevationBubble(holeObj) {
@@ -576,14 +1200,17 @@
     }
 
     function updateUI() {
-      const holeObj = courseData.find(h => h.hole === currentHole);
-      holeNumDisplay.textContent = holeObj.hole;
+      if (!activeLineup.includes(currentHoleId)) {
+        currentHoleId = activeLineup[0];
+      }
+      const holeObj = holeLibrary[currentHoleId];
+      holeNumDisplay.textContent = holeObj.id;
       holeMetaDisplay.textContent = `Par ${holeObj.par} · ${holeObj.metres}m White`;
       autoBadge.style.display = isAutoHole ? 'inline-block' : 'none';
-      document.getElementById('calHoleNum').textContent = holeObj.hole;
+      document.getElementById('calHoleNum').textContent = holeObj.id;
 
-      document.querySelectorAll('.hole-pill').forEach((pill, idx) => {
-        const active = (idx + 1) === currentHole;
+      document.querySelectorAll('.hole-pill').forEach((pill) => {
+        const active = pill.textContent === currentHoleId;
         pill.classList.toggle('active', active);
         if (active) {
           pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -604,38 +1231,88 @@
       }
 
       updateElevationBubble(holeObj);
+      updateWindClubPill(holeObj);
     }
 
-    function haversineMetres(pos1, pos2) {
-      const R = 6371000;
-      const toRad = deg => deg * Math.PI / 180;
-      const dLat = toRad(pos2.lat - pos1.lat);
-      const dLon = toRad(pos2.lng - pos1.lng);
-      const a = Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(pos1.lat)) * Math.cos(toRad(pos2.lat)) *
-                Math.sin(dLon / 2) ** 2;
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+    function pointToSegmentMetres(p, a, b) {
+      const cosLat = Math.cos(a.lat * Math.PI / 180);
+      const mPerDegLat = 111132.92;
+      const mPerDegLng = 111412.84 * cosLat;
+
+      const ax = 0, ay = 0;
+      const bx = (b.lng - a.lng) * mPerDegLng;
+      const by = (b.lat - a.lat) * mPerDegLat;
+      const px = (p.lng - a.lng) * mPerDegLng;
+      const py = (p.lat - a.lat) * mPerDegLat;
+
+      const abLenSq = bx * bx + by * by;
+      if (abLenSq === 0) return Math.hypot(px, py);
+
+      const t = Math.max(0, Math.min(1, (px * bx + py * by) / abLenSq));
+      const projX = ax + t * bx;
+      const projY = ay + t * by;
+
+      return Math.hypot(px - projX, py - projY);
     }
 
-    function detectClosestHole(pos) {
-      let bestHole = 1;
-      let minScore = Infinity;
+    function distanceToFairwayCorridor(pos, holeObj) {
+      const path = [
+        holeObj.tee,
+        ...(Array.isArray(holeObj.fairway) ? holeObj.fairway : []),
+        holeObj.mid
+      ];
+      let minDist = Infinity;
+      for (let i = 0; i < path.length - 1; i++) {
+        const segDist = pointToSegmentMetres(pos, path[i], path[i + 1]);
+        if (segDist < minDist) minDist = segDist;
+      }
+      return minDist;
+    }
 
-      courseData.forEach(h => {
-        const dTee = haversineMetres(pos, h.tee);
-        const dMid = haversineMetres(pos, h.mid);
-        const holeProximity = Math.min(dTee, dMid);
-        if (holeProximity < minScore) {
-          minScore = holeProximity;
-          bestHole = h.hole;
+    function detectFairwayHole(pos, forceSnap = false) {
+      let bestHoleId = currentHoleId;
+      let bestCorridorDist = Infinity;
+      let currentCorridorDist = Infinity;
+      let teeTriggerHoleId = null;
+
+      activeLineup.forEach(holeId => {
+        const h = holeLibrary[holeId];
+        if (!h) return;
+        const corridorDist = distanceToFairwayCorridor(pos, h);
+        const teeDist = haversineMetres(pos, h.tee);
+
+        if (holeId === currentHoleId) {
+          currentCorridorDist = corridorDist;
+        }
+        if (corridorDist < bestCorridorDist) {
+          bestCorridorDist = corridorDist;
+          bestHoleId = holeId;
+        }
+        if (teeDist <= 22 && holeId !== currentHoleId) {
+          teeTriggerHoleId = holeId;
         }
       });
 
-      return bestHole;
+      if (forceSnap || !hasInitialLock) {
+        hasInitialLock = true;
+        return bestHoleId;
+      }
+
+      if (teeTriggerHoleId !== null) {
+        return teeTriggerHoleId;
+      }
+
+      if (bestHoleId !== currentHoleId && bestCorridorDist <= 45 && (currentCorridorDist - bestCorridorDist) >= 22) {
+        return bestHoleId;
+      }
+
+      return currentHoleId;
     }
 
     function startGPS() {
+      // Seed a default Huapai wind check so it's ready right away even before GPS lock
+      maybeFetchWind({ lat: -36.7743, lng: 174.5882 });
+
       if (!('geolocation' in navigator)) {
         gpsDot.className = 'gps-dot error';
         gpsStatus.textContent = 'No GPS';
@@ -653,8 +1330,14 @@
           gpsDot.className = 'gps-dot active';
           gpsStatus.textContent = `±${acc}m`;
 
+          maybeFetchWind(userPos);
+
           if (isAutoHole) {
-            currentHole = detectClosestHole(userPos);
+            const detected = detectFairwayHole(userPos);
+            if (detected !== currentHoleId) {
+              currentHoleId = detected;
+              pulseHoleFeedback();
+            }
           }
           updateUI();
         },
@@ -676,7 +1359,6 @@
         alert('Waiting for GPS lock first...');
         return;
       }
-      const idx = courseData.findIndex(h => h.hole === currentHole);
       const pointData = {
         lat: Number(userPos.lat.toFixed(6)),
         lng: Number(userPos.lng.toFixed(6))
@@ -684,40 +1366,75 @@
       if (pointType === 'mid' && typeof userPos.alt === 'number') {
         pointData.alt = Number(userPos.alt.toFixed(1));
       }
-      courseData[idx][pointType] = pointData;
-      localStorage.setItem('huapai_course_data', JSON.stringify(courseData));
-      document.getElementById('exportBox').value = JSON.stringify(courseData, null, 2);
+      holeLibrary[currentHoleId][pointType] = pointData;
+      saveRoundState();
+      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       updateUI();
     }
 
-    document.getElementById('prevHole').onclick = () => {
-      selectHoleManual(currentHole === 1 ? 18 : currentHole - 1);
-    };
-
-    document.getElementById('nextHole').onclick = () => {
-      selectHoleManual(currentHole === 18 ? 1 : currentHole + 1);
-    };
-
-    document.getElementById('reAutoBtn').onclick = () => {
-      isAutoHole = true;
-      if (userPos) currentHole = detectClosestHole(userPos);
+    function captureFairwayPoint() {
+      if (!userPos) {
+        alert('Waiting for GPS lock first...');
+        return;
+      }
+      if (!Array.isArray(holeLibrary[currentHoleId].fairway)) {
+        holeLibrary[currentHoleId].fairway = [];
+      }
+      holeLibrary[currentHoleId].fairway.push({
+        lat: Number(userPos.lat.toFixed(6)),
+        lng: Number(userPos.lng.toFixed(6))
+      });
+      saveRoundState();
+      document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       updateUI();
+    }
+
+    document.querySelectorAll('.cal-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', () => triggerPop(btn));
+    });
+
+    document.getElementById('prevHole').onclick = (e) => {
+      triggerPop(e.currentTarget);
+      const idx = activeLineup.indexOf(currentHoleId);
+      const prevIdx = idx <= 0 ? activeLineup.length - 1 : idx - 1;
+      selectHoleManual(activeLineup[prevIdx]);
     };
 
-    document.getElementById('unitToggleBtn').onclick = () => {
+    document.getElementById('nextHole').onclick = (e) => {
+      triggerPop(e.currentTarget);
+      const idx = activeLineup.indexOf(currentHoleId);
+      const nextIdx = idx >= activeLineup.length - 1 ? 0 : idx + 1;
+      selectHoleManual(activeLineup[nextIdx]);
+    };
+
+    document.getElementById('reAutoBtn').onclick = (e) => {
+      triggerPop(e.currentTarget);
+      isAutoHole = true;
+      if (userPos) currentHoleId = detectFairwayHole(userPos, true);
+      updateUI();
+      pulseHoleFeedback();
+    };
+
+    document.getElementById('unitToggleBtn').onclick = (e) => {
+      triggerPop(e.currentTarget);
       useYards = !useYards;
       updateUI();
+      pulseHoleFeedback();
     };
 
-    document.getElementById('calToggleBtn').onclick = () => {
-      const panel = document.getElementById('calPanel');
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open')) {
-        document.getElementById('exportBox').value = JSON.stringify(courseData, null, 2);
+    document.getElementById('calToggleBtn').onclick = (e) => {
+      triggerPop(e.currentTarget);
+      calPanel.classList.toggle('open');
+      if (calPanel.classList.contains('open')) {
+        renderManageGrid();
+        document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       }
     };
 
+    syncTwilightWindow();
+    setInterval(syncTwilightWindow, 30000);
     renderHolePills();
+    renderManageGrid();
     updateUI();
     startGPS();
   </script>
