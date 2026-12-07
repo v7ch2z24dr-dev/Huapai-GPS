@@ -759,7 +759,7 @@
         <div class="dist-card">
           <div>
             <div class="dist-label">Back</div>
-            <div class="dist-sub">Back edge of green</div>
+            <div class="dist-sub" id="subBack">Back edge of green</div>
           </div>
           <div class="dist-value-wrap">
             <span class="dist-value" id="distBack">--</span>
@@ -770,7 +770,7 @@
         <div class="dist-card middle">
           <div>
             <div class="dist-label">Middle</div>
-            <div class="dist-sub">Center of green</div>
+            <div class="dist-sub" id="subMid">Center of green</div>
           </div>
           <div class="dist-value-wrap">
             <span class="dist-value" id="distMid">--</span>
@@ -781,7 +781,7 @@
         <div class="dist-card">
           <div>
             <div class="dist-label">Front</div>
-            <div class="dist-sub">Front edge of green</div>
+            <div class="dist-sub" id="subFront">Front edge of green</div>
           </div>
           <div class="dist-value-wrap">
             <span class="dist-value" id="distFront">--</span>
@@ -870,25 +870,25 @@
      * Includes standard holes 1-18 plus interim hole "4A".
      */
     const defaultHoleLibrary = {
-      "1":  { id: "1",  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880 }, fairway: [], front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
-      "2":  { id: "2",  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860 }, fairway: [], front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
-      "3":  { id: "3",  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848 }, fairway: [], front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
-      "4":  { id: "4",  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860 }, fairway: [], front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
-      "4A": { id: "4A", par: 3, metres: 135, tee: { lat: -36.7710, lng: 174.5877 }, fairway: [], front: { lat: -36.7719, lng: 174.5883 }, mid: { lat: -36.7720, lng: 174.5884, alt: null }, back: { lat: -36.7721, lng: 174.5885 } },
-      "5":  { id: "5",  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878 }, fairway: [], front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
-      "6":  { id: "6",  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896 }, fairway: [], front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
-      "7":  { id: "7",  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913 }, fairway: [], front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
-      "8":  { id: "8",  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904 }, fairway: [], front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
-      "9":  { id: "9",  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891 }, fairway: [], front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
-      "10": { id: "10", par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876 }, fairway: [], front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
-      "11": { id: "11", par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868 }, fairway: [], front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
-      "12": { id: "12", par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850 }, fairway: [], front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
-      "13": { id: "13", par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835 }, fairway: [], front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
-      "14": { id: "14", par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826 }, fairway: [], front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
-      "15": { id: "15", par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846 }, fairway: [], front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
-      "16": { id: "16", par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868 }, fairway: [], front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
-      "17": { id: "17", par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877 }, fairway: [], front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
-      "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885 }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
+      "1":  { id: "1",  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880, alt: null }, fairway: [], front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
+      "2":  { id: "2",  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860, alt: null }, fairway: [], front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
+      "3":  { id: "3",  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848, alt: null }, fairway: [], front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
+      "4":  { id: "4",  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860, alt: null }, fairway: [], front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
+      "4A": { id: "4A", par: 3, metres: 135, tee: { lat: -36.7710, lng: 174.5877, alt: null }, fairway: [], front: { lat: -36.7719, lng: 174.5883 }, mid: { lat: -36.7720, lng: 174.5884, alt: null }, back: { lat: -36.7721, lng: 174.5885 } },
+      "5":  { id: "5",  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878, alt: null }, fairway: [], front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
+      "6":  { id: "6",  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896, alt: null }, fairway: [], front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
+      "7":  { id: "7",  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913, alt: null }, fairway: [], front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
+      "8":  { id: "8",  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904, alt: null }, fairway: [], front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
+      "9":  { id: "9",  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891, alt: null }, fairway: [], front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
+      "10": { id: "10", par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876, alt: null }, fairway: [], front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
+      "11": { id: "11", par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868, alt: null }, fairway: [], front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
+      "12": { id: "12", par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850, alt: null }, fairway: [], front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
+      "13": { id: "13", par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835, alt: null }, fairway: [], front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
+      "14": { id: "14", par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826, alt: null }, fairway: [], front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
+      "15": { id: "15", par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846, alt: null }, fairway: [], front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
+      "16": { id: "16", par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868, alt: null }, fairway: [], front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
+      "17": { id: "17", par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877, alt: null }, fairway: [], front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
+      "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885, alt: null }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
     };
 
     const MAX_COURSE_DISTANCE_METRES = 3000; // 3km geofence threshold
@@ -934,6 +934,9 @@
     const distBack = document.getElementById('distBack');
     const distMid = document.getElementById('distMid');
     const distFront = document.getElementById('distFront');
+    const subBack = document.getElementById('subBack');
+    const subMid = document.getElementById('subMid');
+    const subFront = document.getElementById('subFront');
     const distCards = document.querySelectorAll('.dist-card');
     const calPanel = document.getElementById('calPanel');
     const setupBackdrop = document.getElementById('setupBackdrop');
@@ -1170,7 +1173,6 @@
       return R * c;
     }
 
-    // Returns shortest distance (in metres) from pos to any point on any hole in the course library
     function minDistanceToAnyHoleMetres(pos) {
       if (!pos) return Infinity;
       let minDist = Infinity;
@@ -1238,11 +1240,11 @@
       }
     }
 
-    function computeClubSuggestion(pos, midTarget, wind) {
-      if (!pos || !midTarget || !wind) {
+    function computeClubSuggestion(originPos, midTarget, wind) {
+      if (!originPos || !midTarget || !wind) {
         return { label: '--', cls: '' };
       }
-      const shotBearing = bearingDegrees(pos, midTarget);
+      const shotBearing = bearingDegrees(originPos, midTarget);
       const windBlowTo = (wind.fromDeg + 180) % 360;
       const diffRad = (windBlowTo - shotBearing) * Math.PI / 180;
 
@@ -1262,7 +1264,7 @@
       }
     }
 
-    function updateWindClubPill(holeObj) {
+    function updateWindClubPill(holeObj, referenceOrigin) {
       clubSuggestion.classList.remove('into', 'helping');
       if (!windData) {
         windSummary.textContent = 'Wind --';
@@ -1273,7 +1275,7 @@
       const fromCompass = compass8(windData.fromDeg);
       windSummary.textContent = `${speedRound}km/h ${fromCompass}`;
 
-      const sug = computeClubSuggestion(userPos, holeObj.mid, windData);
+      const sug = computeClubSuggestion(referenceOrigin, holeObj.mid, windData);
       clubSuggestion.textContent = sug.label;
       if (sug.cls) clubSuggestion.classList.add(sug.cls);
     }
@@ -1281,14 +1283,16 @@
     function updateElevationBubble(holeObj) {
       elevBubble.classList.remove('up', 'down');
       const midAlt = holeObj.mid && typeof holeObj.mid.alt === 'number' ? holeObj.mid.alt : null;
-      const userAlt = gpsEnabled && userPos && typeof userPos.alt === 'number' ? userPos.alt : null;
+      const originAlt = gpsEnabled
+        ? (userPos && typeof userPos.alt === 'number' ? userPos.alt : null)
+        : (holeObj.tee && typeof holeObj.tee.alt === 'number' ? holeObj.tee.alt : null);
 
-      if (midAlt === null || userAlt === null) {
+      if (midAlt === null || originAlt === null) {
         elevValue.textContent = '--';
         return;
       }
 
-      const diffMetres = midAlt - userAlt;
+      const diffMetres = midAlt - originAlt;
       const displayVal = useYards ? Math.round(diffMetres * 1.09361) : Math.round(diffMetres);
       const unit = useYards ? 'yd' : 'm';
 
@@ -1310,7 +1314,7 @@
       const holeObj = holeLibrary[currentHoleId];
       holeNumDisplay.textContent = holeObj.id;
       holeMetaDisplay.textContent = `Par ${holeObj.par} · ${holeObj.metres}m White`;
-      autoBadge.style.display = isAutoHole ? 'inline-block' : 'none';
+      autoBadge.style.display = (gpsEnabled && isAutoHole) ? 'inline-block' : 'none';
       document.getElementById('calHoleNum').textContent = holeObj.id;
 
       document.querySelectorAll('.hole-pill').forEach((pill) => {
@@ -1327,19 +1331,35 @@
       document.getElementById('unitFront').textContent = unitStr;
       document.getElementById('unitToggleBtn').textContent = useYards ? 'Yards' : 'Metres';
 
+      const factor = useYards ? 1.09361 : 1;
+
       if (gpsEnabled && userPos) {
-        const factor = useYards ? 1.09361 : 1;
+        subBack.textContent = 'Back edge of green';
+        subMid.textContent = 'Center of green';
+        subFront.textContent = 'Front edge of green';
         distBack.textContent = Math.round(haversineMetres(userPos, holeObj.back) * factor);
         distMid.textContent = Math.round(haversineMetres(userPos, holeObj.mid) * factor);
         distFront.textContent = Math.round(haversineMetres(userPos, holeObj.front) * factor);
+      } else if (!gpsEnabled && holeObj.tee) {
+        // When GPS is disabled, show distances from the tee to front, middle, and back
+        subBack.textContent = 'From tee · Back edge';
+        subMid.textContent = 'From tee · Center';
+        subFront.textContent = 'From tee · Front edge';
+        distBack.textContent = Math.round(haversineMetres(holeObj.tee, holeObj.back) * factor);
+        distMid.textContent = Math.round(haversineMetres(holeObj.tee, holeObj.mid) * factor);
+        distFront.textContent = Math.round(haversineMetres(holeObj.tee, holeObj.front) * factor);
       } else {
+        subBack.textContent = 'Back edge of green';
+        subMid.textContent = 'Center of green';
+        subFront.textContent = 'Front edge of green';
         distBack.textContent = '--';
         distMid.textContent = '--';
         distFront.textContent = '--';
       }
 
+      const windOrigin = gpsEnabled ? userPos : holeObj.tee;
       updateElevationBubble(holeObj);
-      updateWindClubPill(holeObj);
+      updateWindClubPill(holeObj, windOrigin);
     }
 
     function pointToSegmentMetres(p, a, b) {
@@ -1456,7 +1476,6 @@
             alt: typeof position.coords.altitude === 'number' ? position.coords.altitude : null
           };
 
-          // Auto-disable GPS if more than 3km away from every hole
           if (minDistanceToAnyHoleMetres(candidatePos) > MAX_COURSE_DISTANCE_METRES) {
             userPos = null;
             disableGPSWithLabel('>3km Off');
@@ -1514,7 +1533,7 @@
         lat: Number(userPos.lat.toFixed(6)),
         lng: Number(userPos.lng.toFixed(6))
       };
-      if (pointType === 'mid' && typeof userPos.alt === 'number') {
+      if ((pointType === 'mid' || pointType === 'tee') && typeof userPos.alt === 'number') {
         pointData.alt = Number(userPos.alt.toFixed(1));
       }
       holeLibrary[currentHoleId][pointType] = pointData;
