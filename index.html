@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta id="appleStatusBarMeta" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-title" content="Huapai GPS" />
   <link rel="icon" type="image/png" href="GPS_Logo.png" />
   <link rel="apple-touch-icon" href="GPS_Logo.png" />
@@ -35,6 +37,8 @@
       --gps-off-bg: rgba(236, 236, 239, 0.82);
       --gps-slash: rgba(29, 29, 31, 0.58);
       --backdrop-bg: rgba(0, 0, 0, 0.24);
+      --sheet-bg: rgba(255, 255, 255, 0.94);
+      --tab-bar-bg: rgba(242, 242, 247, 0.92);
       --radius-lg: 24px;
       --radius-md: 16px;
       --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -67,6 +71,8 @@
         --gps-off-bg: rgba(44, 48, 56, 0.78);
         --gps-slash: rgba(242, 243, 245, 0.55);
         --backdrop-bg: rgba(0, 0, 0, 0.48);
+        --sheet-bg: rgba(26, 29, 35, 0.94);
+        --tab-bar-bg: rgba(20, 23, 28, 0.92);
       }
     }
 
@@ -547,7 +553,11 @@
     .hole-pill,
     .text-btn,
     .cal-btn,
-    .manage-chip {
+    .manage-chip,
+    .tab-btn,
+    .small-action-btn,
+    .refresh-app-btn,
+    .clear-drives-btn {
       position: relative;
       transform-origin: center center;
       transition:
@@ -727,55 +737,96 @@
       position: fixed;
       left: 50%;
       bottom: calc(env(safe-area-inset-bottom, 20px) + 56px);
-      transform: translateX(-50%) translateY(10px);
+      transform: translateX(-50%) translateY(12px) scale(0.98);
       width: calc(100% - 40px);
       max-width: 440px;
-      background: var(--card);
-      border-radius: var(--radius-lg);
+      background: var(--sheet-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
       padding: 16px;
       border: 1px solid var(--border);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
-      max-height: 58dvh;
-      overflow-y: auto;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
+      max-height: 64dvh;
+      overflow: hidden;
       touch-action: pan-y;
       z-index: 50;
       opacity: 0;
-      transition: transform 0.28s var(--spring-pop), opacity 0.2s var(--ease-out);
+      transition:
+        transform 0.34s var(--spring-pop),
+        opacity 0.22s var(--ease-out),
+        height 0.42s var(--spring-pop);
     }
 
     .floating-window.open {
-      display: block;
-      transform: translateX(-50%) translateY(0);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-50%) translateY(0) scale(1);
       opacity: 1;
     }
 
+    .floating-window.resizing {
+      transition:
+        transform 0.34s var(--spring-pop),
+        opacity 0.22s var(--ease-out),
+        height 0.42s var(--spring-pop);
+    }
+
+    .setup-body-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 4px;
+    }
+
+    .setup-tab-pane {
+      transition: opacity 0.24s var(--ease-out), transform 0.34s var(--spring-pop);
+    }
+
+    .setup-tab-pane.entering {
+      opacity: 0.35;
+      transform: scale(0.985);
+    }
+
+    /* Apple-style Bottom Segmented Tab Bar inside Setup */
     .drawer-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-top: 12px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--tab-bar-bg);
+      border: 1px solid var(--border-soft);
+      flex-shrink: 0;
     }
 
     .tab-btn {
-      flex: 1;
-      padding: 6px 8px;
+      padding: 8px 10px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      font-size: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
     }
 
+    .tab-btn:active,
+    .tab-btn.is-popping {
+      transform: scale(1.06);
+    }
+
     .tab-btn.active {
-      background: var(--navy-subtle);
-      color: #FFFFFF;
-      border-color: var(--navy-subtle);
+      background: var(--card);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .cal-title {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
@@ -815,21 +866,26 @@
     }
 
     .small-action-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 6px 11px;
+      border-radius: 9px;
       border: none;
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .small-action-btn:active,
+    .small-action-btn.is-popping {
+      transform: scale(1.1);
     }
 
     .manage-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
 
     .manage-chip {
@@ -854,7 +910,7 @@
 
     .manage-chip:active,
     .manage-chip.is-popping {
-      transform: scale(1.1);
+      transform: scale(1.12);
     }
 
     .lineup-footer-actions {
@@ -880,35 +936,34 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.34s var(--spring-pop), background-color 0.2s ease;
     }
 
     .refresh-app-btn:active,
     .refresh-app-btn.is-popping {
-      transform: scale(1.08);
+      transform: scale(1.1);
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .cal-btn {
-      padding: 8px 3px;
-      border-radius: 10px;
+      padding: 9px 4px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-primary);
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .cal-btn:active,
     .cal-btn.is-popping {
-      transform: scale(1.1);
+      transform: scale(1.12);
       background: var(--accent-soft);
       color: var(--accent);
       box-shadow: 0 6px 14px rgba(46, 125, 91, 0.14);
@@ -916,11 +971,11 @@
 
     .export-area {
       width: 100%;
-      height: 56px;
+      height: 82px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
-      padding: 8px;
-      border-radius: 8px;
+      padding: 9px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-primary);
@@ -1004,6 +1059,11 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .clear-drives-btn:active,
+    .clear-drives-btn.is-popping {
+      transform: scale(1.1);
     }
   </style>
 </head>
@@ -1111,65 +1171,69 @@
 
   <!-- Floating Driver Top 10 Window -->
   <section class="floating-window" id="driveBoardPanel">
-    <div class="drive-header-row">
-      <div>
-        <div class="cal-title">Hole <span id="boardHoleNum">1</span> Top 10 Drives</div>
-        <div class="cal-desc" style="margin-bottom:0;">Measured from set tee to current GPS position</div>
+    <div class="setup-body-scroll">
+      <div class="drive-header-row">
+        <div>
+          <div class="cal-title">Hole <span id="boardHoleNum">1</span> Top 10 Drives</div>
+          <div class="cal-desc" style="margin-bottom:0;">Measured from set tee to current GPS position</div>
+        </div>
+        <button class="clear-drives-btn" id="clearDrivesBtn" onclick="clearHoleDrives()">Clear Hole</button>
       </div>
-      <button class="clear-drives-btn" onclick="clearHoleDrives()">Clear Hole</button>
+      <div id="driveBoardBody"></div>
     </div>
-    <div id="driveBoardBody"></div>
   </section>
 
-  <!-- Floating Setup Window just above bottom buttons -->
+  <!-- Floating Setup Window with Apple-style bottom tabs & animated height -->
   <section class="floating-window" id="calPanel">
-    <div class="drawer-tabs">
-      <button class="tab-btn active" id="tabLineup" onclick="switchDrawerTab('lineup')">Round Holes</button>
-      <button class="tab-btn" id="tabPins" onclick="switchDrawerTab('pins')">Pin & Fairway</button>
-    </div>
+    <div class="setup-body-scroll" id="setupScrollBody">
+      <div id="viewLineup" class="setup-tab-pane">
+        <div class="cal-title">Active Round Holes</div>
+        <div class="cal-desc">
+          Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
+        </div>
 
-    <div id="viewLineup">
-      <div class="cal-title">Active Round Holes</div>
-      <div class="cal-desc">
-        Tap a hole to toggle In Play / Out of Play, or swap an out-of-play hole for <b>4A</b>.
-      </div>
+        <div class="swap-row">
+          <span>Swap out:</span>
+          <div class="swap-controls">
+            <select class="swap-select" id="swapOutSelect"></select>
+            <span>→</span>
+            <select class="swap-select" id="swapInSelect">
+              <option value="4A">4A</option>
+            </select>
+            <button class="small-action-btn" id="swapApplyBtn" onclick="applyHoleSwap()">Swap</button>
+          </div>
+        </div>
 
-      <div class="swap-row">
-        <span>Swap out:</span>
-        <div class="swap-controls">
-          <select class="swap-select" id="swapOutSelect"></select>
-          <span>→</span>
-          <select class="swap-select" id="swapInSelect">
-            <option value="4A">4A</option>
-          </select>
-          <button class="small-action-btn" onclick="applyHoleSwap()">Swap</button>
+        <div class="manage-grid" id="manageHoleGrid"></div>
+
+        <div class="lineup-footer-actions">
+          <span style="font-size:11px; color:var(--text-secondary);" id="lineupSummary"></span>
+          <div class="lineup-right-actions">
+            <button class="refresh-app-btn" id="refreshAppBtn" onclick="refreshAppVersion()">Refresh App</button>
+            <button class="cal-btn" id="resetLineupBtn" style="padding:6px 10px;" onclick="resetStandardLineup()">Reset 1–18</button>
+          </div>
         </div>
       </div>
 
-      <div class="manage-grid" id="manageHoleGrid"></div>
-
-      <div class="lineup-footer-actions">
-        <span style="font-size:11px; color:var(--text-secondary);" id="lineupSummary"></span>
-        <div class="lineup-right-actions">
-          <button class="refresh-app-btn" id="refreshAppBtn" onclick="refreshAppVersion()">Refresh App</button>
-          <button class="cal-btn" style="padding:6px 10px;" onclick="resetStandardLineup()">Reset 1–18</button>
+      <div id="viewPins" class="setup-tab-pane" style="display:none;">
+        <div class="cal-title">Pin & Fairway Calibration (Hole <span id="calHoleNum">1</span>)</div>
+        <div class="cal-desc">
+          Capture GPS coordinates on the course for the active hole.
         </div>
+        <div class="cal-grid">
+          <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
+          <button class="cal-btn" onclick="captureFairwayPoint()">+ Fairway</button>
+          <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
+          <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
+          <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
+        </div>
+        <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
       </div>
     </div>
 
-    <div id="viewPins" style="display:none;">
-      <div class="cal-title">Fairway & Pin Calibration (Hole <span id="calHoleNum">1</span>)</div>
-      <div class="cal-desc">
-        Select a hole below, then tap to capture GPS coordinates on the course.
-      </div>
-      <div class="cal-grid">
-        <button class="cal-btn" onclick="capturePoint('tee')">Set Tee</button>
-        <button class="cal-btn" onclick="captureFairwayPoint()">+ Fairway</button>
-        <button class="cal-btn" onclick="capturePoint('front')">Set Front</button>
-        <button class="cal-btn" onclick="capturePoint('mid')">Set Mid</button>
-        <button class="cal-btn" onclick="capturePoint('back')">Set Back</button>
-      </div>
-      <textarea class="export-area" id="exportBox" readonly placeholder="Captured coordinates JSON will appear here..."></textarea>
+    <div class="drawer-tabs" role="tablist" aria-label="Setup sections">
+      <button class="tab-btn active" id="tabLineup" role="tab" aria-selected="true" onclick="switchDrawerTab('lineup')">Round Holes</button>
+      <button class="tab-btn" id="tabPins" role="tab" aria-selected="false" onclick="switchDrawerTab('pins')">Pin &amp; Fairway</button>
     </div>
   </section>
 
@@ -1228,6 +1292,7 @@
     let lastWindFetchAt = 0;
     let lastWindFetchPos = null;
 
+    const appleStatusBarMeta = document.getElementById('appleStatusBarMeta');
     const courseTitle = document.getElementById('courseTitle');
     const twilightSwitch = document.getElementById('twilightSwitch');
     const holeStrip = document.getElementById('holeStrip');
@@ -1259,11 +1324,87 @@
     const driveBoardPanel = document.getElementById('driveBoardPanel');
     const setupBackdrop = document.getElementById('setupBackdrop');
 
+    function syncStatusBarAppearance() {
+      const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (appleStatusBarMeta) {
+        appleStatusBarMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      }
+    }
+
+    syncStatusBarAppearance();
+    if (window.matchMedia) {
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+      if (darkMedia.addEventListener) {
+        darkMedia.addEventListener('change', syncStatusBarAppearance);
+      } else if (darkMedia.addListener) {
+        darkMedia.addListener(syncStatusBarAppearance);
+      }
+    }
+
     document.addEventListener('touchmove', (e) => {
       if (!e.target.closest('.hole-strip') && !e.target.closest('.floating-window.open')) {
         e.preventDefault();
       }
     }, { passive: false });
+
+    function triggerPop(el, className = 'is-popping', duration = 170) {
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+      setTimeout(() => el.classList.remove(className), duration);
+    }
+
+    function animatePopupHeight(panelEl, mutateFn) {
+      if (!panelEl || !panelEl.classList.contains('open')) {
+        mutateFn();
+        return;
+      }
+
+      const startHeight = panelEl.getBoundingClientRect().height;
+      panelEl.style.height = `${startHeight}px`;
+
+      mutateFn();
+
+      panelEl.style.height = 'auto';
+      const targetHeight = panelEl.getBoundingClientRect().height;
+      panelEl.style.height = `${startHeight}px`;
+
+      requestAnimationFrame(() => {
+        panelEl.style.height = `${targetHeight}px`;
+        setTimeout(() => {
+          if (panelEl.classList.contains('open')) {
+            panelEl.style.height = 'auto';
+          }
+        }, 440);
+      });
+    }
+
+    function switchDrawerTab(tab) {
+      const tabLineupBtn = document.getElementById('tabLineup');
+      const tabPinsBtn = document.getElementById('tabPins');
+      const viewLineup = document.getElementById('viewLineup');
+      const viewPins = document.getElementById('viewPins');
+
+      const isLineup = tab === 'lineup';
+      triggerPop(isLineup ? tabLineupBtn : tabPinsBtn);
+
+      animatePopupHeight(calPanel, () => {
+        tabLineupBtn.classList.toggle('active', isLineup);
+        tabPinsBtn.classList.toggle('active', !isLineup);
+        tabLineupBtn.setAttribute('aria-selected', String(isLineup));
+        tabPinsBtn.setAttribute('aria-selected', String(!isLineup));
+
+        const targetPane = isLineup ? viewLineup : viewPins;
+        viewLineup.style.display = isLineup ? 'block' : 'none';
+        viewPins.style.display = isLineup ? 'none' : 'block';
+
+        targetPane.classList.add('entering');
+        requestAnimationFrame(() => {
+          targetPane.classList.remove('entering');
+        });
+      });
+    }
 
     async function refreshAppVersion() {
       triggerPop(refreshAppBtn);
@@ -1288,22 +1429,28 @@
 
     function closeFloatingWindows() {
       calPanel.classList.remove('open');
+      calPanel.style.height = '';
       driveBoardPanel.classList.remove('open');
+      driveBoardPanel.style.height = '';
       setupBackdrop.classList.remove('open');
     }
 
     function openSetupDrawer() {
       driveBoardPanel.classList.remove('open');
-      calPanel.classList.add('open');
-      setupBackdrop.classList.add('open');
+      driveBoardPanel.style.height = '';
       renderManageGrid();
       document.getElementById('exportBox').value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
+      calPanel.style.height = 'auto';
+      calPanel.classList.add('open');
+      setupBackdrop.classList.add('open');
     }
 
     function openDriveBoard() {
       triggerPop(document.getElementById('openBoardBtn'));
       calPanel.classList.remove('open');
+      calPanel.style.height = '';
       renderDriveBoard(currentHoleId);
+      driveBoardPanel.style.height = 'auto';
       driveBoardPanel.classList.add('open');
       setupBackdrop.classList.add('open');
     }
@@ -1369,6 +1516,7 @@
     }
 
     function clearHoleDrives() {
+      triggerPop(document.getElementById('clearDrivesBtn'));
       if (!driveRecords[currentHoleId] || !driveRecords[currentHoleId].length) return;
       delete driveRecords[currentHoleId];
       saveDriveRecords();
@@ -1466,14 +1614,6 @@
       localStorage.setItem('huapai_active_lineup', JSON.stringify(customLineup));
     }
 
-    function triggerPop(el, className = 'is-popping', duration = 160) {
-      if (!el) return;
-      el.classList.remove(className);
-      void el.offsetWidth;
-      el.classList.add(className);
-      setTimeout(() => el.classList.remove(className), duration);
-    }
-
     function pulseHoleFeedback() {
       triggerPop(holeNumberTitle, 'pop-text', 220);
       distCards.forEach((card, idx) => {
@@ -1481,14 +1621,6 @@
           triggerPop(card, 'bump', 240);
         }, idx * 28);
       });
-    }
-
-    function switchDrawerTab(tab) {
-      const isLineup = tab === 'lineup';
-      document.getElementById('tabLineup').classList.toggle('active', isLineup);
-      document.getElementById('tabPins').classList.toggle('active', !isLineup);
-      document.getElementById('viewLineup').style.display = isLineup ? 'block' : 'none';
-      document.getElementById('viewPins').style.display = isLineup ? 'none' : 'block';
     }
 
     function renderHolePills() {
@@ -1571,6 +1703,7 @@
     }
 
     function applyHoleSwap() {
+      triggerPop(document.getElementById('swapApplyBtn'));
       if (isTwilightMode) {
         isTwilightMode = false;
         twilightSwitch.classList.remove('active');
@@ -1604,6 +1737,7 @@
     }
 
     function resetStandardLineup() {
+      triggerPop(document.getElementById('resetLineupBtn'));
       isTwilightMode = false;
       twilightSwitch.classList.remove('active');
       customLineup = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
