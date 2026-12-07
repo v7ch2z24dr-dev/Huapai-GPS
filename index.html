@@ -1219,39 +1219,235 @@
 
   <script>
     /**
-     * HUAPAI GOLF CLUB - HOLE LIBRARY
-     * Includes standard holes 1-18 plus interim hole "4A".
+     * HUAPAI GOLF CLUB - BASELINE HOLE LIBRARY
+     * Surveyed baseline for holes 1-18 plus interim hole "4A".
      */
+    const COURSE_DATA_VERSION = 'huapai_2026_12_07_v1';
+
     const defaultHoleLibrary = {
-      "1":  { id: "1",  par: 5, metres: 479, tee: { lat: -36.7745, lng: 174.5880, alt: null }, fairway: [], front: { lat: -36.7705, lng: 174.5865 }, mid: { lat: -36.7703, lng: 174.5864, alt: null }, back: { lat: -36.7701, lng: 174.5863 } },
-      "2":  { id: "2",  par: 4, metres: 358, tee: { lat: -36.7700, lng: 174.5860, alt: null }, fairway: [], front: { lat: -36.7672, lng: 174.5845 }, mid: { lat: -36.7670, lng: 174.5844, alt: null }, back: { lat: -36.7668, lng: 174.5843 } },
-      "3":  { id: "3",  par: 3, metres: 120, tee: { lat: -36.7667, lng: 174.5848, alt: null }, fairway: [], front: { lat: -36.7676, lng: 174.5856 }, mid: { lat: -36.7677, lng: 174.5857, alt: null }, back: { lat: -36.7678, lng: 174.5858 } },
-      "4":  { id: "4",  par: 4, metres: 315, tee: { lat: -36.7680, lng: 174.5860, alt: null }, fairway: [], front: { lat: -36.7705, lng: 174.5875 }, mid: { lat: -36.7707, lng: 174.5876, alt: null }, back: { lat: -36.7709, lng: 174.5877 } },
-      "4A": { id: "4A", par: 3, metres: 135, tee: { lat: -36.7710, lng: 174.5877, alt: null }, fairway: [], front: { lat: -36.7719, lng: 174.5883 }, mid: { lat: -36.7720, lng: 174.5884, alt: null }, back: { lat: -36.7721, lng: 174.5885 } },
-      "5":  { id: "5",  par: 4, metres: 352, tee: { lat: -36.7712, lng: 174.5878, alt: null }, fairway: [], front: { lat: -36.7738, lng: 174.5892 }, mid: { lat: -36.7740, lng: 174.5893, alt: null }, back: { lat: -36.7742, lng: 174.5894 } },
-      "6":  { id: "6",  par: 4, metres: 390, tee: { lat: -36.7744, lng: 174.5896, alt: null }, fairway: [], front: { lat: -36.7715, lng: 174.5910 }, mid: { lat: -36.7713, lng: 174.5911, alt: null }, back: { lat: -36.7711, lng: 174.5912 } },
-      "7":  { id: "7",  par: 3, metres: 155, tee: { lat: -36.7709, lng: 174.5913, alt: null }, fairway: [], front: { lat: -36.7696, lng: 174.5908 }, mid: { lat: -36.7695, lng: 174.5907, alt: null }, back: { lat: -36.7694, lng: 174.5906 } },
-      "8":  { id: "8",  par: 4, metres: 352, tee: { lat: -36.7693, lng: 174.5904, alt: null }, fairway: [], front: { lat: -36.7720, lng: 174.5895 }, mid: { lat: -36.7722, lng: 174.5894, alt: null }, back: { lat: -36.7724, lng: 174.5893 } },
-      "9":  { id: "9",  par: 4, metres: 342, tee: { lat: -36.7726, lng: 174.5891, alt: null }, fairway: [], front: { lat: -36.7748, lng: 174.5882 }, mid: { lat: -36.7750, lng: 174.5881, alt: null }, back: { lat: -36.7752, lng: 174.5880 } },
-      "10": { id: "10", par: 3, metres: 184, tee: { lat: -36.7753, lng: 174.5876, alt: null }, fairway: [], front: { lat: -36.7768, lng: 174.5872 }, mid: { lat: -36.7769, lng: 174.5871, alt: null }, back: { lat: -36.7770, lng: 174.5870 } },
-      "11": { id: "11", par: 4, metres: 347, tee: { lat: -36.7772, lng: 174.5868, alt: null }, fairway: [], front: { lat: -36.7798, lng: 174.5855 }, mid: { lat: -36.7800, lng: 174.5854, alt: null }, back: { lat: -36.7802, lng: 174.5853 } },
-      "12": { id: "12", par: 4, metres: 247, tee: { lat: -36.7803, lng: 174.5850, alt: null }, fairway: [], front: { lat: -36.7785, lng: 174.5838 }, mid: { lat: -36.7784, lng: 174.5837, alt: null }, back: { lat: -36.7783, lng: 174.5836 } },
-      "13": { id: "13", par: 4, metres: 378, tee: { lat: -36.7781, lng: 174.5835, alt: null }, fairway: [], front: { lat: -36.7752, lng: 174.5825 }, mid: { lat: -36.7750, lng: 174.5824, alt: null }, back: { lat: -36.7748, lng: 174.5823 } },
-      "14": { id: "14", par: 4, metres: 299, tee: { lat: -36.7746, lng: 174.5826, alt: null }, fairway: [], front: { lat: -36.7768, lng: 174.5842 }, mid: { lat: -36.7770, lng: 174.5843, alt: null }, back: { lat: -36.7772, lng: 174.5844 } },
-      "15": { id: "15", par: 4, metres: 333, tee: { lat: -36.7774, lng: 174.5846, alt: null }, fairway: [], front: { lat: -36.7798, lng: 174.5862 }, mid: { lat: -36.7800, lng: 174.5863, alt: null }, back: { lat: -36.7802, lng: 174.5864 } },
-      "16": { id: "16", par: 3, metres: 115, tee: { lat: -36.7801, lng: 174.5868, alt: null }, fairway: [], front: { lat: -36.7792, lng: 174.5874 }, mid: { lat: -36.7791, lng: 174.5875, alt: null }, back: { lat: -36.7790, lng: 174.5876 } },
-      "17": { id: "17", par: 4, metres: 314, tee: { lat: -36.7788, lng: 174.5877, alt: null }, fairway: [], front: { lat: -36.7764, lng: 174.5882 }, mid: { lat: -36.7762, lng: 174.5883, alt: null }, back: { lat: -36.7760, lng: 174.5884 } },
-      "18": { id: "18", par: 5, metres: 472, tee: { lat: -36.7758, lng: 174.5885, alt: null }, fairway: [], front: { lat: -36.7749, lng: 174.5881 }, mid: { lat: -36.7747, lng: 174.5880, alt: null }, back: { lat: -36.7745, lng: 174.5879 } }
+      "1": {
+        "id": "1",
+        "par": 5,
+        "metres": 479,
+        "tee": { "lat": -36.773337, "lng": 174.589187, "alt": 28.7 },
+        "fairway": [],
+        "front": { "lat": -36.772293, "lng": 174.592276 },
+        "mid": { "lat": -36.772326, "lng": 174.59246, "alt": 25.6 },
+        "back": { "lat": -36.772345, "lng": 174.592579 }
+      },
+      "2": {
+        "id": "2",
+        "par": 4,
+        "metres": 358,
+        "tee": { "lat": -36.772237, "lng": 174.591605, "alt": 25.7 },
+        "fairway": [],
+        "front": { "lat": -36.773086, "lng": 174.587936 },
+        "mid": { "lat": -36.773106, "lng": 174.587741, "alt": 29 },
+        "back": { "lat": -36.773156, "lng": 174.587551 }
+      },
+      "3": {
+        "id": "3",
+        "par": 3,
+        "metres": 120,
+        "tee": { "lat": -36.773589, "lng": 174.587446, "alt": 31.4 },
+        "fairway": [],
+        "front": { "lat": -36.773598, "lng": 174.588647 },
+        "mid": { "lat": -36.773604, "lng": 174.58879, "alt": 28.8 },
+        "back": { "lat": -36.773599, "lng": 174.588947 }
+      },
+      "4": {
+        "id": "4",
+        "par": 4,
+        "metres": 315,
+        "tee": { "lat": -36.773907, "lng": 174.58861, "alt": 30.8 },
+        "fairway": [],
+        "front": { "lat": -36.77253, "lng": 174.593561 },
+        "mid": { "lat": -36.772473, "lng": 174.593765, "alt": 24.9 },
+        "back": { "lat": -36.772446, "lng": 174.593948 }
+      },
+      "5": {
+        "id": "5",
+        "par": 4,
+        "metres": 352,
+        "tee": { "lat": -36.77192, "lng": 174.593452, "alt": 23.5 },
+        "fairway": [],
+        "front": { "lat": -36.771502, "lng": 174.597061 },
+        "mid": { "lat": -36.771456, "lng": 174.597281, "alt": 24.9 },
+        "back": { "lat": -36.771395, "lng": 174.597538 }
+      },
+      "6": {
+        "id": "6",
+        "par": 4,
+        "metres": 390,
+        "tee": { "lat": -36.772045, "lng": 174.596616, "alt": 25.9 },
+        "fairway": [],
+        "front": { "lat": -36.773338, "lng": 174.592743 },
+        "mid": { "lat": -36.773386, "lng": 174.592603, "alt": 26.7 },
+        "back": { "lat": -36.773432, "lng": 174.592435 }
+      },
+      "7": {
+        "id": "7",
+        "par": 3,
+        "metres": 155,
+        "tee": { "lat": -36.773776, "lng": 174.592526, "alt": 23.9 },
+        "fairway": [],
+        "front": { "lat": -36.773522, "lng": 174.594036 },
+        "mid": { "lat": -36.773496, "lng": 174.594227, "alt": 27.9 },
+        "back": { "lat": -36.77351, "lng": 174.594411 }
+      },
+      "8": {
+        "id": "8",
+        "par": 4,
+        "metres": 352,
+        "tee": { "lat": -36.773225, "lng": 174.594382, "alt": 28.3 },
+        "fairway": [],
+        "front": { "lat": -36.77202, "lng": 174.597835 },
+        "mid": { "lat": -36.771993, "lng": 174.597993, "alt": 24.1 },
+        "back": { "lat": -36.771957, "lng": 174.598115 }
+      },
+      "9": {
+        "id": "9",
+        "par": 4,
+        "metres": 342,
+        "tee": { "lat": -36.771919, "lng": 174.597097, "alt": 25.4 },
+        "fairway": [
+          { "lat": -36.771138, "lng": 174.59888 }
+        ],
+        "front": { "lat": -36.769963, "lng": 174.599543 },
+        "mid": { "lat": -36.769867, "lng": 174.599591, "alt": 20.7 },
+        "back": { "lat": -36.769766, "lng": 174.599655 }
+      },
+      "10": {
+        "id": "10",
+        "par": 3,
+        "metres": 184,
+        "tee": { "lat": -36.769607, "lng": 174.599256, "alt": 18 },
+        "fairway": [],
+        "front": { "lat": -36.768123, "lng": 174.599893 },
+        "mid": { "lat": -36.768028, "lng": 174.59996, "alt": 8.3 },
+        "back": { "lat": -36.767929, "lng": 174.600044 }
+      },
+      "11": {
+        "id": "11",
+        "par": 4,
+        "metres": 347,
+        "tee": { "lat": -36.767809, "lng": 174.600226, "alt": 7 },
+        "fairway": [
+          { "lat": -36.768643, "lng": 174.601271 }
+        ],
+        "front": { "lat": -36.770309, "lng": 174.601197 },
+        "mid": { "lat": -36.770386, "lng": 174.601094, "alt": 11.6 },
+        "back": { "lat": -36.770486, "lng": 174.600962 }
+      },
+      "12": {
+        "id": "12",
+        "par": 4,
+        "metres": 247,
+        "tee": { "lat": -36.770705, "lng": 174.601074, "alt": 15.7 },
+        "fairway": [],
+        "front": { "lat": -36.769648, "lng": 174.603079 },
+        "mid": { "lat": -36.76955, "lng": 174.603186, "alt": 3 },
+        "back": { "lat": -36.769501, "lng": 174.603403 }
+      },
+      "13": {
+        "id": "13",
+        "par": 4,
+        "metres": 378,
+        "tee": { "lat": -36.770179, "lng": 174.603869, "alt": 5.3 },
+        "fairway": [
+          { "lat": -36.771172, "lng": 174.60306 }
+        ],
+        "front": { "lat": -36.772013, "lng": 174.60077 },
+        "mid": { "lat": -36.7721, "lng": 174.600687, "alt": 21.6 },
+        "back": { "lat": -36.772186, "lng": 174.600533 }
+      },
+      "14": {
+        "id": "14",
+        "par": 4,
+        "metres": 299,
+        "tee": { "lat": -36.772265, "lng": 174.600309, "alt": 19.3 },
+        "fairway": [],
+        "front": { "lat": -36.769687, "lng": 174.600224 },
+        "mid": { "lat": -36.769582, "lng": 174.600222, "alt": 20.1 },
+        "back": { "lat": -36.769479, "lng": 174.600217 }
+      },
+      "15": {
+        "id": "15",
+        "par": 4,
+        "metres": 333,
+        "tee": { "lat": -36.769946, "lng": 174.599812, "alt": 23.1 },
+        "fairway": [
+          { "lat": -36.77152, "lng": 174.599458 }
+        ],
+        "front": { "lat": -36.772755, "lng": 174.600091 },
+        "mid": { "lat": -36.772845, "lng": 174.600135, "alt": 17.3 },
+        "back": { "lat": -36.772959, "lng": 174.600162 }
+      },
+      "16": {
+        "id": "16",
+        "par": 3,
+        "metres": 115,
+        "tee": { "lat": -36.773082, "lng": 174.600153, "alt": 15.7 },
+        "fairway": [],
+        "front": { "lat": -36.772804, "lng": 174.599142 },
+        "mid": { "lat": -36.772793, "lng": 174.598924, "alt": 15.8 },
+        "back": { "lat": -36.772761, "lng": 174.598715 }
+      },
+      "17": {
+        "id": "17",
+        "par": 4,
+        "metres": 314,
+        "tee": { "lat": -36.772365, "lng": 174.599113, "alt": 21.5 },
+        "fairway": [],
+        "front": { "lat": -36.773324, "lng": 174.595337 },
+        "mid": { "lat": -36.773352, "lng": 174.59517, "alt": 26.8 },
+        "back": { "lat": -36.773407, "lng": 174.594986 }
+      },
+      "18": {
+        "id": "18",
+        "par": 5,
+        "metres": 472,
+        "tee": { "lat": -36.77382, "lng": 174.594431, "alt": 27.4 },
+        "fairway": [
+          { "lat": -36.774195, "lng": 174.592482 },
+          { "lat": -36.774188, "lng": 174.592204 },
+          { "lat": -36.773954, "lng": 174.590929 }
+        ],
+        "front": { "lat": -36.774012, "lng": 174.589475 },
+        "mid": { "lat": -36.77404, "lng": 174.589274, "alt": 30.5 },
+        "back": { "lat": -36.774072, "lng": 174.589073 }
+      },
+      "4A": {
+        "id": "4A",
+        "par": 3,
+        "metres": 135,
+        "tee": { "lat": -36.772139, "lng": 174.594397, "alt": 27.4 },
+        "fairway": [],
+        "front": { "lat": -36.7722, "lng": 174.593111 },
+        "mid": { "lat": -36.772197, "lng": 174.592933, "alt": 24.2 },
+        "back": { "lat": -36.772237, "lng": 174.592756 }
+      }
     };
 
     const DRIVER_HOLES = new Set(["1", "2", "4", "5", "6", "8", "14", "15", "17", "18"]);
     const MAX_COURSE_DISTANCE_METRES = 3000;
 
     const twilightLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "18"];
-    const defaultActiveLineup = ["1", "2", "3", "4", "4A", "5", "6", "7", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+    const defaultActiveLineup = [
+      "1", "2", "3", "4", "4A", "5", "6", "7", "8", "9",
+      "10", "11", "12", "13", "14", "15", "16", "17", "18"
+    ];
 
-    let holeLibrary = JSON.parse(localStorage.getItem('huapai_hole_library')) || defaultHoleLibrary;
-    if (!holeLibrary["4A"]) holeLibrary["4A"] = { ...defaultHoleLibrary["4A"] };
+    if (localStorage.getItem('huapai_course_version') !== COURSE_DATA_VERSION) {
+      localStorage.removeItem('huapai_hole_library');
+      localStorage.removeItem('huapai_active_lineup');
+      localStorage.setItem('huapai_hole_library', JSON.stringify(defaultHoleLibrary));
+      localStorage.setItem('huapai_active_lineup', JSON.stringify(defaultActiveLineup));
+      localStorage.setItem('huapai_course_version', COURSE_DATA_VERSION);
+    }
+
+    let holeLibrary = JSON.parse(localStorage.getItem('huapai_hole_library')) || structuredClone(defaultHoleLibrary);
+    if (!holeLibrary["4A"]) holeLibrary["4A"] = structuredClone(defaultHoleLibrary["4A"]);
 
     let customLineup = JSON.parse(localStorage.getItem('huapai_active_lineup')) || [...defaultActiveLineup];
     if (!customLineup.length) customLineup = [...defaultActiveLineup];
