@@ -836,8 +836,8 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 240%;
-      height: 240%;
+      width: 260%;
+      height: 260%;
       transform: translate(-50%, -50%) rotate(0deg);
       transform-origin: center center;
       transition: transform 0.38s var(--ease-out);
@@ -847,30 +847,6 @@
       width: 100%;
       height: 100%;
       background: #182b1b;
-    }
-
-    .preview-break-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .preview-break-label {
-      background: rgba(16, 28, 18, 0.94);
-      color: #ffffff;
-      border: 1.5px solid #ffffff;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-weight: 700;
-      font-size: 11px;
-      line-height: 1.25;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-      transform: rotate(var(--preview-counter-rot, 0deg));
-      transform-origin: center center;
     }
 
     .preview-key-box {
@@ -1777,20 +1753,22 @@
         L.latLng(holeObj.back.lat, holeObj.back.lng)
       ];
 
-      previewMap.fitBounds(L.latLngBounds(pts), { padding: [32, 32], animate: false });
+      const holeBounds = L.latLngBounds(pts);
+      const rawCenter = holeBounds.getCenter();
 
+      // Establish rotation angle from tee -> mid so tee is at bottom and green is at top
+      previewMap.setView(rawCenter, 17, { animate: false });
       const pTee = previewMap.latLngToContainerPoint([holeObj.tee.lat, holeObj.tee.lng]);
       const pMid = previewMap.latLngToContainerPoint([holeObj.mid.lat, holeObj.mid.lng]);
       const dx = pMid.x - pTee.x;
       const dy = pMid.y - pTee.y;
       const angleFromUpDeg = Math.atan2(dx, -dy) * (180 / Math.PI);
       const rotDeg = -angleFromUpDeg;
-
       const rad = (rotDeg * Math.PI) / 180;
-      const rawCenter = L.latLngBounds(pts).getCenter();
-      const refZoom = previewMap.getZoom();
-      const centerPx = previewMap.project(rawCenter, refZoom);
 
+      // Measure rotated bounding box at zoom 17
+      const refZoom = 17;
+      const centerPx = previewMap.project(rawCenter, refZoom);
       let minRx = Infinity, maxRx = -Infinity, minRy = Infinity, maxRy = -Infinity;
       pts.forEach(ll => {
         const p = previewMap.project(ll, refZoom);
@@ -1807,15 +1785,14 @@
       const rotatedW = Math.max(40, maxRx - minRx);
       const rotatedH = Math.max(40, maxRy - minRy);
       const vpRect = document.querySelector('.preview-map-viewport').getBoundingClientRect();
-      const usableW = Math.max(120, vpRect.width - 88);
-      const usableH = Math.max(140, vpRect.height - 104);
+      const usableW = Math.max(120, vpRect.width - 72);
+      const usableH = Math.max(140, vpRect.height - 84);
 
       const scaleFit = Math.min(usableW / rotatedW, usableH / rotatedH);
       const targetZoom = Math.max(13, Math.min(18.5, refZoom + Math.log2(Math.max(0.1, scaleFit))));
 
       previewMap.setView(rawCenter, targetZoom, { animate: false });
       previewMapStage.style.transform = `translate(-50%, -50%) rotate(${rotDeg.toFixed(2)}deg)`;
-      document.documentElement.style.setProperty('--preview-counter-rot', `${-rotDeg.toFixed(2)}deg`);
 
       const addDot = (pt, fill) => {
         L.circleMarker([pt.lat, pt.lng], {
@@ -1840,15 +1817,6 @@
       ];
 
       L.polyline(linePath, { color: '#ffffff', weight: 3.5, opacity: 0.96 }).addTo(previewLayerGroup);
-
-      L.marker([holeObj.mid.lat, holeObj.mid.lng], {
-        icon: L.divIcon({
-          className: 'preview-break-icon',
-          html: `<span class="preview-break-label">${holeObj.id}</span>`,
-          iconSize: [26, 20],
-          iconAnchor: [13, 10]
-        })
-      }).addTo(previewLayerGroup);
     }
 
     function openHolePreview() {
