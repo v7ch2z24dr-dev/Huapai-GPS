@@ -793,21 +793,21 @@
       opacity: 1;
     }
 
-    /* Vertical Rectangular Hole Preview Card */
+    /* Near-Full-Screen Vertical Rectangular Hole Preview Modal */
     .hole-preview-modal {
       display: none;
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%) translateY(12px) scale(0.97);
-      width: min(86vw, 340px);
-      height: min(68dvh, 520px);
+      width: min(94vw, 440px);
+      height: min(84dvh, 740px);
       background: var(--sheet-bg);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border-radius: 26px;
+      border-radius: 28px;
       border: 1px solid var(--border);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.38);
       z-index: 55;
       overflow: hidden;
       opacity: 0;
@@ -827,6 +827,7 @@
       position: relative;
       flex: 1;
       width: 100%;
+      min-height: 0;
       overflow: hidden;
       background: #182b1b;
     }
@@ -835,8 +836,8 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 220%;
-      height: 220%;
+      width: 240%;
+      height: 240%;
       transform: translate(-50%, -50%) rotate(0deg);
       transform-origin: center center;
       transition: transform 0.38s var(--ease-out);
@@ -873,39 +874,50 @@
     }
 
     .preview-key-box {
-      padding: 12px 16px 14px;
+      padding: 14px 18px 16px;
       background: var(--sheet-bg);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .preview-key-hole {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.2;
     }
 
     .preview-key-meta {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
       margin-top: 2px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .preview-key-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 0;
+      padding: 6px 0;
       border-top: 1px solid var(--border-soft);
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .preview-key-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       color: var(--text-secondary);
       font-weight: 500;
+    }
+
+    .key-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(17, 24, 17, 0.65);
+      flex-shrink: 0;
     }
 
     .preview-key-val {
@@ -1311,15 +1323,15 @@
       <div class="preview-key-hole" id="previewKeyHole">Hole 1</div>
       <div class="preview-key-meta" id="previewKeyMeta">Par 4 - 315m</div>
       <div class="preview-key-row">
-        <span class="preview-key-label">Back</span>
+        <span class="preview-key-label"><span class="key-color-dot" style="background:#1E78FF;"></span>Back</span>
         <span class="preview-key-val" id="previewKeyBack">--</span>
       </div>
       <div class="preview-key-row">
-        <span class="preview-key-label">Middle</span>
+        <span class="preview-key-label"><span class="key-color-dot" style="background:#FAD719;"></span>Middle</span>
         <span class="preview-key-val" id="previewKeyMid">--</span>
       </div>
       <div class="preview-key-row">
-        <span class="preview-key-label">Front</span>
+        <span class="preview-key-label"><span class="key-color-dot" style="background:#EB2D2D;"></span>Front</span>
         <span class="preview-key-val" id="previewKeyFront">--</span>
       </div>
     </div>
@@ -1765,7 +1777,7 @@
         L.latLng(holeObj.back.lat, holeObj.back.lng)
       ];
 
-      previewMap.fitBounds(L.latLngBounds(pts), { padding: [26, 26], animate: false });
+      previewMap.fitBounds(L.latLngBounds(pts), { padding: [32, 32], animate: false });
 
       const pTee = previewMap.latLngToContainerPoint([holeObj.tee.lat, holeObj.tee.lng]);
       const pMid = previewMap.latLngToContainerPoint([holeObj.mid.lat, holeObj.mid.lng]);
@@ -1792,11 +1804,11 @@
         if (ry > maxRy) maxRy = ry;
       });
 
-      const rotatedW = Math.max(36, maxRx - minRx);
-      const rotatedH = Math.max(36, maxRy - minRy);
+      const rotatedW = Math.max(40, maxRx - minRx);
+      const rotatedH = Math.max(40, maxRy - minRy);
       const vpRect = document.querySelector('.preview-map-viewport').getBoundingClientRect();
-      const usableW = Math.max(120, vpRect.width - 56);
-      const usableH = Math.max(140, vpRect.height - 64);
+      const usableW = Math.max(120, vpRect.width - 88);
+      const usableH = Math.max(140, vpRect.height - 104);
 
       const scaleFit = Math.min(usableW / rotatedW, usableH / rotatedH);
       const targetZoom = Math.max(13, Math.min(18.5, refZoom + Math.log2(Math.max(0.1, scaleFit))));
@@ -1807,7 +1819,7 @@
 
       const addDot = (pt, fill) => {
         L.circleMarker([pt.lat, pt.lng], {
-          radius: 6,
+          radius: 7,
           fillColor: fill,
           color: '#111811',
           weight: 2,
@@ -1827,7 +1839,7 @@
         L.latLng(holeObj.mid.lat, holeObj.mid.lng)
       ];
 
-      L.polyline(linePath, { color: '#ffffff', weight: 3, opacity: 0.95 }).addTo(previewLayerGroup);
+      L.polyline(linePath, { color: '#ffffff', weight: 3.5, opacity: 0.96 }).addTo(previewLayerGroup);
 
       L.marker([holeObj.mid.lat, holeObj.mid.lng], {
         icon: L.divIcon({
