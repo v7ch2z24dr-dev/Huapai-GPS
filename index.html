@@ -11,6 +11,7 @@
   <link rel="icon" type="image/png" href="GPS_Logo.png" />
   <link rel="apple-touch-icon" href="GPS_Logo.png" />
   <title>Huapai Golf GPS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --bg: #F5F5F7;
@@ -38,8 +39,8 @@
       --up-text: #B25000;
       --gps-off-bg: rgba(236, 236, 239, 0.82);
       --gps-slash: rgba(29, 29, 31, 0.58);
-      --backdrop-bg: rgba(0, 0, 0, 0.24);
-      --sheet-bg: rgba(255, 255, 255, 0.94);
+      --backdrop-bg: rgba(0, 0, 0, 0.28);
+      --sheet-bg: rgba(255, 255, 255, 0.96);
       --tab-bar-bg: rgba(242, 242, 247, 0.92);
       --radius-lg: 24px;
       --radius-md: 16px;
@@ -74,8 +75,8 @@
         --up-text: #FFB340;
         --gps-off-bg: rgba(44, 48, 56, 0.78);
         --gps-slash: rgba(242, 243, 245, 0.55);
-        --backdrop-bg: rgba(0, 0, 0, 0.48);
-        --sheet-bg: rgba(26, 29, 35, 0.94);
+        --backdrop-bg: rgba(0, 0, 0, 0.52);
+        --sheet-bg: rgba(26, 29, 35, 0.96);
         --tab-bar-bg: rgba(20, 23, 28, 0.92);
       }
     }
@@ -123,7 +124,7 @@
     header {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: center;
+      align-items: start;
       gap: 8px;
       padding: 4px 4px 6px;
       flex-shrink: 0;
@@ -187,7 +188,7 @@
       transform: scale(1.1);
     }
 
-    /* Center Stack: Altitude Bubble + Wind & Club Suggestion underneath */
+    /* Center Stack: Altitude Bubble + Wind & Club Suggestion + Hole Preview Button */
     .center-telemetry {
       display: flex;
       flex-direction: column;
@@ -271,6 +272,30 @@
       background: var(--accent-soft);
     }
 
+    .hole-preview-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy-pill-bg);
+      color: var(--navy-subtle);
+      border: 1px solid var(--navy-pill-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.32s var(--spring-pop), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    }
+
+    .hole-preview-pill:active,
+    .hole-preview-pill.is-popping {
+      transform: scale(1.09);
+      background: var(--navy-subtle);
+      color: #FFFFFF;
+    }
+
     .gps-pill {
       position: relative;
       overflow: hidden;
@@ -337,13 +362,13 @@
       background-color: #8E8E93;
     }
 
-    /* Vertically Centered Distances — Scaled up with generous top/bottom gaps */
+    /* Vertically Centered Distances */
     .distances-wrapper {
       flex: 1.22;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 20px 0 22px;
+      padding: 16px 0 18px;
       min-height: 0;
     }
 
@@ -420,7 +445,7 @@
       color: var(--text-secondary);
     }
 
-    /* Driver Record Strip — Subdued & semi-transparent */
+    /* Driver Record Strip */
     .driver-bar {
       display: none;
       align-items: center;
@@ -634,7 +659,6 @@
       vertical-align: middle;
     }
 
-    /* Hole Selection Strip — Navy accent + translucent backseat styling */
     .hole-strip {
       display: flex;
       gap: 9px;
@@ -687,7 +711,6 @@
       box-shadow: none;
     }
 
-    /* Footer Controls — Translucent backseat styling */
     footer {
       display: flex;
       justify-content: space-between;
@@ -770,6 +793,127 @@
       opacity: 1;
     }
 
+    /* Vertical Rectangular Hole Preview Card */
+    .hole-preview-modal {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateY(12px) scale(0.97);
+      width: min(86vw, 340px);
+      height: min(68dvh, 520px);
+      background: var(--sheet-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36);
+      z-index: 55;
+      overflow: hidden;
+      opacity: 0;
+      flex-direction: column;
+      transition:
+        transform 0.34s var(--spring-pop),
+        opacity 0.22s var(--ease-out);
+    }
+
+    .hole-preview-modal.open {
+      display: flex;
+      transform: translate(-50%, -50%) translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .preview-map-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #182b1b;
+    }
+
+    .preview-map-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220%;
+      height: 220%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transform-origin: center center;
+      transition: transform 0.38s var(--ease-out);
+    }
+
+    #previewMap {
+      width: 100%;
+      height: 100%;
+      background: #182b1b;
+    }
+
+    .preview-break-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-break-label {
+      background: rgba(16, 28, 18, 0.94);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1.25;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      transform: rotate(var(--preview-counter-rot, 0deg));
+      transform-origin: center center;
+    }
+
+    .preview-key-box {
+      padding: 12px 16px 14px;
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .preview-key-hole {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .preview-key-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      margin-bottom: 8px;
+    }
+
+    .preview-key-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-top: 1px solid var(--border-soft);
+      font-size: 13px;
+    }
+
+    .preview-key-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .preview-key-val {
+      color: var(--text-primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
     .setup-body-scroll {
       flex: 1;
       overflow-y: auto;
@@ -786,7 +930,6 @@
       transform: scale(0.985);
     }
 
-    /* Apple-style Bottom Segmented Tab Bar inside Setup */
     .drawer-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -998,10 +1141,7 @@
     }
 
     .drive-table th:nth-child(2),
-    .drive-table td:nth-child(2) {
-      text-align: right;
-    }
-
+    .drive-table td:nth-child(2),
     .drive-table th:nth-child(3),
     .drive-table td:nth-child(3) {
       text-align: right;
@@ -1077,6 +1217,9 @@
           <span id="windSummary">--</span>
           <span class="club-tag" id="clubSuggestion">--</span>
         </div>
+        <button class="hole-preview-pill" id="holePreviewBtn" type="button" onclick="openHolePreview()">
+          Hole Preview
+        </button>
       </div>
 
       <button class="gps-pill" id="gpsToggleBtn" title="Tap to disable/enable GPS">
@@ -1123,7 +1266,6 @@
     </main>
 
     <div class="bottom-dock">
-      <!-- Driver Distance Record Bar (holes 1, 2, 4, 5, 6, 8, 14, 15, 17, 18) -->
       <div class="driver-bar" id="driverBar">
         <div class="driver-best-info">
           <span class="driver-best-label">Hole <span id="driverHoleLabel">1</span> Best Drive</span>
@@ -1158,6 +1300,31 @@
     </div>
   </div>
 
+  <!-- Vertical Rectangular Hole Preview Modal -->
+  <section class="hole-preview-modal" id="holePreviewModal" aria-label="Hole Preview">
+    <div class="preview-map-viewport">
+      <div class="preview-map-stage" id="previewMapStage">
+        <div id="previewMap"></div>
+      </div>
+    </div>
+    <div class="preview-key-box">
+      <div class="preview-key-hole" id="previewKeyHole">Hole 1</div>
+      <div class="preview-key-meta" id="previewKeyMeta">Par 4 - 315m</div>
+      <div class="preview-key-row">
+        <span class="preview-key-label">Back</span>
+        <span class="preview-key-val" id="previewKeyBack">--</span>
+      </div>
+      <div class="preview-key-row">
+        <span class="preview-key-label">Middle</span>
+        <span class="preview-key-val" id="previewKeyMid">--</span>
+      </div>
+      <div class="preview-key-row">
+        <span class="preview-key-label">Front</span>
+        <span class="preview-key-val" id="previewKeyFront">--</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Floating Driver Top 10 Window -->
   <section class="floating-window" id="driveBoardPanel">
     <div class="setup-body-scroll">
@@ -1172,7 +1339,7 @@
     </div>
   </section>
 
-  <!-- Floating Setup Window with Apple-style bottom tabs & animated height -->
+  <!-- Floating Setup Window -->
   <section class="floating-window" id="calPanel">
     <div class="setup-body-scroll" id="setupScrollBody">
       <div id="viewLineup" class="setup-tab-pane">
@@ -1217,11 +1384,8 @@
     </div>
   </section>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    /**
-     * HUAPAI GOLF CLUB - BASELINE HOLE LIBRARY
-     * Surveyed coordinates for holes 1-18 plus "4A", paired with official White tee par & metres.
-     */
     const COURSE_DATA_VERSION = 'huapai_2026_12_07_v2';
 
     const defaultHoleLibrary = {
@@ -1484,6 +1648,9 @@
     const elevValue = document.getElementById('elevValue');
     const windSummary = document.getElementById('windSummary');
     const clubSuggestion = document.getElementById('clubSuggestion');
+    const holePreviewBtn = document.getElementById('holePreviewBtn');
+    const holePreviewModal = document.getElementById('holePreviewModal');
+    const previewMapStage = document.getElementById('previewMapStage');
     const distBack = document.getElementById('distBack');
     const distMid = document.getElementById('distMid');
     const distFront = document.getElementById('distFront');
@@ -1501,6 +1668,9 @@
     const calPanel = document.getElementById('calPanel');
     const driveBoardPanel = document.getElementById('driveBoardPanel');
     const setupBackdrop = document.getElementById('setupBackdrop');
+
+    let previewMap = null;
+    let previewLayerGroup = null;
 
     function syncStatusBarAppearance() {
       const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1531,6 +1701,164 @@
       void el.offsetWidth;
       el.classList.add(className);
       setTimeout(() => el.classList.remove(className), duration);
+    }
+
+    function haversineMetres(pos1, pos2) {
+      const R = 6371000;
+      const toRad = deg => deg * Math.PI / 180;
+      const dLat = toRad(pos2.lat - pos1.lat);
+      const dLon = toRad(pos2.lng - pos1.lng);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(pos1.lat)) * Math.cos(toRad(pos2.lat)) *
+                Math.sin(dLon / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function ensurePreviewMap() {
+      if (previewMap || typeof L === 'undefined') return;
+      previewMap = L.map('previewMap', {
+        zoomControl: false,
+        attributionControl: false,
+        dragging: false,
+        scrollWheelZoom: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
+        touchZoom: false
+      }).setView([-36.7715, 174.5955], 16);
+
+      const sat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        maxZoom: 20
+      });
+      sat.on('tileerror', () => {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        }).addTo(previewMap);
+      });
+      sat.addTo(previewMap);
+      previewLayerGroup = L.layerGroup().addTo(previewMap);
+    }
+
+    function renderHolePreviewContent(holeObj) {
+      if (!holeObj) return;
+      const unitStr = useYards ? 'yd' : 'm';
+      const factor = useYards ? 1.09361 : 1;
+
+      document.getElementById('previewKeyHole').textContent = `Hole ${holeObj.id}`;
+      document.getElementById('previewKeyMeta').textContent = `Par ${holeObj.par} - ${Math.round(holeObj.metres * factor)}${unitStr}`;
+      document.getElementById('previewKeyBack').textContent = `${Math.round(haversineMetres(holeObj.tee, holeObj.back) * factor)} ${unitStr}`;
+      document.getElementById('previewKeyMid').textContent = `${Math.round(haversineMetres(holeObj.tee, holeObj.mid) * factor)} ${unitStr}`;
+      document.getElementById('previewKeyFront').textContent = `${Math.round(haversineMetres(holeObj.tee, holeObj.front) * factor)} ${unitStr}`;
+
+      ensurePreviewMap();
+      if (!previewMap || !previewLayerGroup) return;
+
+      previewLayerGroup.clearLayers();
+      previewMap.invalidateSize(false);
+
+      const pts = [
+        L.latLng(holeObj.tee.lat, holeObj.tee.lng),
+        ...(holeObj.fairway || []).map(f => L.latLng(f.lat, f.lng)),
+        L.latLng(holeObj.front.lat, holeObj.front.lng),
+        L.latLng(holeObj.mid.lat, holeObj.mid.lng),
+        L.latLng(holeObj.back.lat, holeObj.back.lng)
+      ];
+
+      previewMap.fitBounds(L.latLngBounds(pts), { padding: [26, 26], animate: false });
+
+      const pTee = previewMap.latLngToContainerPoint([holeObj.tee.lat, holeObj.tee.lng]);
+      const pMid = previewMap.latLngToContainerPoint([holeObj.mid.lat, holeObj.mid.lng]);
+      const dx = pMid.x - pTee.x;
+      const dy = pMid.y - pTee.y;
+      const angleFromUpDeg = Math.atan2(dx, -dy) * (180 / Math.PI);
+      const rotDeg = -angleFromUpDeg;
+
+      const rad = (rotDeg * Math.PI) / 180;
+      const rawCenter = L.latLngBounds(pts).getCenter();
+      const refZoom = previewMap.getZoom();
+      const centerPx = previewMap.project(rawCenter, refZoom);
+
+      let minRx = Infinity, maxRx = -Infinity, minRy = Infinity, maxRy = -Infinity;
+      pts.forEach(ll => {
+        const p = previewMap.project(ll, refZoom);
+        const relX = p.x - centerPx.x;
+        const relY = p.y - centerPx.y;
+        const rx = relX * Math.cos(rad) - relY * Math.sin(rad);
+        const ry = relX * Math.sin(rad) + relY * Math.cos(rad);
+        if (rx < minRx) minRx = rx;
+        if (rx > maxRx) maxRx = rx;
+        if (ry < minRy) minRy = ry;
+        if (ry > maxRy) maxRy = ry;
+      });
+
+      const rotatedW = Math.max(36, maxRx - minRx);
+      const rotatedH = Math.max(36, maxRy - minRy);
+      const vpRect = document.querySelector('.preview-map-viewport').getBoundingClientRect();
+      const usableW = Math.max(120, vpRect.width - 56);
+      const usableH = Math.max(140, vpRect.height - 64);
+
+      const scaleFit = Math.min(usableW / rotatedW, usableH / rotatedH);
+      const targetZoom = Math.max(13, Math.min(18.5, refZoom + Math.log2(Math.max(0.1, scaleFit))));
+
+      previewMap.setView(rawCenter, targetZoom, { animate: false });
+      previewMapStage.style.transform = `translate(-50%, -50%) rotate(${rotDeg.toFixed(2)}deg)`;
+      document.documentElement.style.setProperty('--preview-counter-rot', `${-rotDeg.toFixed(2)}deg`);
+
+      const addDot = (pt, fill) => {
+        L.circleMarker([pt.lat, pt.lng], {
+          radius: 6,
+          fillColor: fill,
+          color: '#111811',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 1
+        }).addTo(previewLayerGroup);
+      };
+
+      addDot(holeObj.tee, '#ffffff');
+      addDot(holeObj.front, '#eb2d2d');
+      addDot(holeObj.mid, '#fad719');
+      addDot(holeObj.back, '#1e78ff');
+
+      const linePath = [
+        L.latLng(holeObj.tee.lat, holeObj.tee.lng),
+        ...(holeObj.fairway || []).map(f => L.latLng(f.lat, f.lng)),
+        L.latLng(holeObj.mid.lat, holeObj.mid.lng)
+      ];
+
+      L.polyline(linePath, { color: '#ffffff', weight: 3, opacity: 0.95 }).addTo(previewLayerGroup);
+
+      L.marker([holeObj.mid.lat, holeObj.mid.lng], {
+        icon: L.divIcon({
+          className: 'preview-break-icon',
+          html: `<span class="preview-break-label">${holeObj.id}</span>`,
+          iconSize: [26, 20],
+          iconAnchor: [13, 10]
+        })
+      }).addTo(previewLayerGroup);
+    }
+
+    function openHolePreview() {
+      triggerPop(holePreviewBtn);
+      calPanel.classList.remove('open');
+      calPanel.style.height = '';
+      driveBoardPanel.classList.remove('open');
+      driveBoardPanel.style.height = '';
+      holePreviewModal.classList.add('open');
+      setupBackdrop.classList.add('open');
+      requestAnimationFrame(() => {
+        renderHolePreviewContent(holeLibrary[currentHoleId]);
+      });
+    }
+
+    function closeFloatingWindows() {
+      calPanel.classList.remove('open');
+      calPanel.style.height = '';
+      driveBoardPanel.classList.remove('open');
+      driveBoardPanel.style.height = '';
+      holePreviewModal.classList.remove('open');
+      setupBackdrop.classList.remove('open');
     }
 
     async function copyCalibrationJSON() {
@@ -1640,17 +1968,10 @@
       window.location.replace(url.toString());
     }
 
-    function closeFloatingWindows() {
-      calPanel.classList.remove('open');
-      calPanel.style.height = '';
-      driveBoardPanel.classList.remove('open');
-      driveBoardPanel.style.height = '';
-      setupBackdrop.classList.remove('open');
-    }
-
     function openSetupDrawer() {
       driveBoardPanel.classList.remove('open');
       driveBoardPanel.style.height = '';
+      holePreviewModal.classList.remove('open');
       renderManageGrid();
       exportBox.value = JSON.stringify({ holeLibrary, activeLineup: customLineup }, null, 2);
       calPanel.style.height = 'auto';
@@ -1662,6 +1983,7 @@
       triggerPop(document.getElementById('openBoardBtn'));
       calPanel.classList.remove('open');
       calPanel.style.height = '';
+      holePreviewModal.classList.remove('open');
       renderDriveBoard(currentHoleId);
       driveBoardPanel.style.height = 'auto';
       driveBoardPanel.classList.add('open');
@@ -1921,18 +2243,6 @@
       pulseHoleFeedback();
     }
 
-    function haversineMetres(pos1, pos2) {
-      const R = 6371000;
-      const toRad = deg => deg * Math.PI / 180;
-      const dLat = toRad(pos2.lat - pos1.lat);
-      const dLon = toRad(pos2.lng - pos1.lng);
-      const a = Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(pos1.lat)) * Math.cos(toRad(pos2.lat)) *
-                Math.sin(dLon / 2) ** 2;
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
     function minDistanceToAnyHoleMetres(pos) {
       if (!pos) return Infinity;
       let minDist = Infinity;
@@ -2123,6 +2433,9 @@
 
       if (driveBoardPanel.classList.contains('open')) {
         renderDriveBoard(holeObj.id);
+      }
+      if (holePreviewModal.classList.contains('open')) {
+        renderHolePreviewContent(holeObj);
       }
     }
 
